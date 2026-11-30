@@ -5,7 +5,7 @@ return [
         'key' => 'sales.marketplace',
         'name' => 'Marketplace',
         'info' => 'Multi-vendor marketplace settings: commission, seller registration and product approval.',
-        'icon' => 'settings/sales.svg',
+        'icon' => 'settings/store.svg',
         'sort' => 5,
     ], [
         'key' => 'sales.marketplace.settings',
