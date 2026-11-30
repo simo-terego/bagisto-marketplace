@@ -47,11 +47,11 @@ class CashLedger
     public static function requestHandover(int $driverId, float $amount, int $requestedBy, ?string $note = null): CashMovement
     {
         if ($amount <= 0) {
-            throw new \InvalidArgumentException('Handover amount must be greater than zero.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.handover_amount_must_be'));
         }
 
         if ($amount > static::cashInHand($driverId)) {
-            throw new \InvalidArgumentException('Handover amount is greater than the cash this driver holds.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.handover_amount_is_greater'));
         }
 
         return app(CashMovementRepository::class)->create([
@@ -72,15 +72,15 @@ class CashLedger
         $movement = app(CashMovementRepository::class)->findOrFail($movementId);
 
         if ($movement->status !== CashMovement::STATUS_PENDING) {
-            throw new \InvalidArgumentException('Only a pending handover can be decided.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.only_a_pending_handover'));
         }
 
         if ($movement->type !== CashMovement::TYPE_HANDED_OVER) {
-            throw new \InvalidArgumentException('Only a handover request can be decided.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.only_a_handover_request'));
         }
 
         if ($accept && $movement->driver_id && $movement->amount > static::cashInHand($movement->driver_id)) {
-            throw new \InvalidArgumentException('The driver no longer holds this much cash.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.the_driver_no_longer'));
         }
 
         app(CashMovementRepository::class)->update([

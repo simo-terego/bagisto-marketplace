@@ -1,14 +1,14 @@
 <x-shop::layouts>
     <x-slot:title>
-        Seller Login
+        {{ trans('marketplace::shop.seller_login.seller_login') }}
     </x-slot>
 
     <div class="mx-auto max-w-md px-4 py-10">
-        <h1 class="text-2xl font-bold text-zinc-800">Seller login</h1>
+        <h1 class="text-2xl font-bold text-zinc-800">{{ trans('marketplace::shop.seller_login.seller_login_2') }}</h1>
 
         <p class="mt-2 text-sm text-zinc-600">
-            Log in to manage your shop, products and orders. New here?
-            <a href="{{ route('shop.marketplace.become_seller') }}" class="font-medium text-blue-600 hover:underline">Become a seller</a>
+            {{ trans('marketplace::shop.seller_login.log_in_to_manage') }}
+            <a href="{{ route('shop.marketplace.become_seller') }}" class="font-medium text-blue-600 hover:underline">{{ trans('marketplace::shop.seller_login.become_a_seller') }}</a>
         </p>
 
         @if (session('success'))
@@ -37,20 +37,20 @@
             @csrf
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-zinc-700">Email *</label>
+                <label class="mb-1 block text-sm font-medium text-zinc-700">{{ trans('marketplace::shop.become_seller.email') }}</label>
                 <input type="email" name="email" value="{{ old('email') }}" required
                     class="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
             </div>
 
             <div>
-                <label class="mb-1 block text-sm font-medium text-zinc-700">Password *</label>
+                <label class="mb-1 block text-sm font-medium text-zinc-700">{{ trans('marketplace::shop.become_seller.password') }}</label>
                 <input type="password" name="password" required
                     class="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
             </div>
 
             <button type="submit"
                 class="mt-2 rounded-md bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">
-                Log in
+                {{ trans('marketplace::shop.seller_login.log_in') }}
             </button>
         </form>
     </div>

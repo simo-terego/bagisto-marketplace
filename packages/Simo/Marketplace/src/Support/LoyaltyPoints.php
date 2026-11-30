@@ -165,7 +165,7 @@ class LoyaltyPoints
             $order->id,
             $points,
             LoyaltyPoint::TYPE_EARNED,
-            'Points earned for delivered order #'.$order->increment_id
+            trans('marketplace::customer.loyalty_notes.earned', ['order' => $order->increment_id])
         );
     }
 
@@ -196,7 +196,7 @@ class LoyaltyPoints
             $order->id,
             -$points,
             LoyaltyPoint::TYPE_DEDUCTED,
-            'Points removed for returned/cancelled order #'.$order->increment_id
+            trans('marketplace::customer.loyalty_notes.removed', ['order' => $order->increment_id])
         );
     }
 

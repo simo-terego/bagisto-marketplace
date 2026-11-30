@@ -63,12 +63,12 @@ class ReturnRequestController extends Controller
 
         if (! $type) {
             return redirect()->route('shop.customers.account.orders.view', $order->id)
-                ->with('error', 'This order can no longer be cancelled or returned.');
+                ->with('error', trans('marketplace::customer.returns_flash.this_order_can_no'));
         }
 
         if (ReturnRequest::pendingFor($order->id, $type)) {
             return redirect()->route('shop.marketplace.customer.returns.index')
-                ->with('error', 'You already have a pending '.($type === ReturnRequest::TYPE_CANCEL ? 'cancellation' : 'return').' request for this order.');
+                ->with('error', trans('marketplace::customer.returns_flash.you_already_have_a_2', ['value' => ($type === ReturnRequest::TYPE_CANCEL ? trans('marketplace::customer.returns_flash.type_cancellation') : trans('marketplace::customer.returns_flash.type_return'))]));
         }
 
         return view('marketplace::customer.returns.create', [
@@ -101,12 +101,12 @@ class ReturnRequestController extends Controller
 
         if (ReturnRequest::allowedType($order) !== $data['type']) {
             return redirect()->route('shop.customers.account.orders.view', $order->id)
-                ->with('error', 'This order cannot be '.($data['type'] === 'cancel' ? 'cancelled' : 'returned').' right now.');
+                ->with('error', trans('marketplace::customer.returns_flash.this_order_cannot_be', ['value' => ($data['type'] === 'cancel' ? trans('marketplace::customer.returns_flash.cancelled') : trans('marketplace::customer.returns_flash.returned'))]));
         }
 
         if (ReturnRequest::pendingFor($order->id, $data['type'])) {
             return redirect()->route('shop.marketplace.customer.returns.index')
-                ->with('error', 'You already have a pending request for this order.');
+                ->with('error', trans('marketplace::customer.returns_flash.you_already_have_a'));
         }
 
         $this->returnRequestRepository->create([
@@ -118,6 +118,6 @@ class ReturnRequestController extends Controller
         ]);
 
         return redirect()->route('shop.marketplace.customer.returns.index')
-            ->with('success', 'Your '.($data['type'] === 'cancel' ? 'cancellation' : 'return').' request was sent. The store will review it and update your order.');
+            ->with('success', trans('marketplace::customer.returns_flash.your_value_request_was', ['value' => ($data['type'] === 'cancel' ? trans('marketplace::customer.returns_flash.type_cancellation') : trans('marketplace::customer.returns_flash.type_return'))]));
     }
 }

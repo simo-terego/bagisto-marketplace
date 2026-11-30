@@ -2,11 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use Simo\Marketplace\Http\Controllers\Admin\Operations\CodCaseController;
+use Simo\Marketplace\Http\Controllers\Admin\Operations\ConversationController;
 use Simo\Marketplace\Http\Controllers\Admin\Operations\CourierController;
 use Simo\Marketplace\Http\Controllers\Admin\Operations\DashboardController;
 use Simo\Marketplace\Http\Controllers\Admin\Operations\DispatchController;
+use Simo\Marketplace\Http\Controllers\Admin\Operations\KrayinTestController;
 use Simo\Marketplace\Http\Controllers\Admin\Operations\PosController;
 use Simo\Marketplace\Http\Controllers\Admin\Operations\SettlementController;
+use Simo\Marketplace\Http\Controllers\Admin\Operations\SoukController;
 
 /**
  * All-in-one operations admin routes (COD CRM + courier + POS).
@@ -14,6 +17,9 @@ use Simo\Marketplace\Http\Controllers\Admin\Operations\SettlementController;
 Route::prefix('marketplace/operations')->group(function () {
     Route::get('dashboard', [DashboardController::class, 'index'])
         ->name('admin.marketplace.operations.dashboard');
+
+    Route::post('krayin/test-connection', [KrayinTestController::class, 'test'])
+        ->name('admin.marketplace.operations.krayin.test');
 
     Route::prefix('crm')->group(function () {
         Route::get('', [CodCaseController::class, 'index'])
@@ -76,6 +82,52 @@ Route::prefix('marketplace/operations')->group(function () {
 
         Route::post('{id}/toggle', [CourierController::class, 'toggle'])
             ->name('admin.marketplace.operations.couriers.toggle');
+
+        Route::post('{id}/test', [CourierController::class, 'test'])
+            ->name('admin.marketplace.operations.couriers.test');
+    });
+
+    Route::prefix('whatsapp')->group(function () {
+        Route::get('inbox', [ConversationController::class, 'index'])
+            ->name('admin.marketplace.operations.whatsapp.index');
+
+        Route::get('inbox/{id}', [ConversationController::class, 'show'])
+            ->name('admin.marketplace.operations.whatsapp.show');
+
+        Route::post('inbox/{id}/reply', [ConversationController::class, 'reply'])
+            ->name('admin.marketplace.operations.whatsapp.reply');
+
+        Route::post('inbox/{id}/pause-ai', [ConversationController::class, 'pauseAi'])
+            ->name('admin.marketplace.operations.whatsapp.pause-ai');
+
+        Route::post('inbox/{id}/resume-ai', [ConversationController::class, 'resumeAi'])
+            ->name('admin.marketplace.operations.whatsapp.resume-ai');
+
+        Route::post('inbox/{id}/resend-confirmation', [ConversationController::class, 'resendConfirmation'])
+            ->name('admin.marketplace.operations.whatsapp.resend-confirmation');
+    });
+
+    Route::prefix('souk')->group(function () {
+        Route::get('', [SoukController::class, 'index'])
+            ->name('admin.marketplace.operations.souk.index');
+
+        Route::get('{id}', [SoukController::class, 'show'])
+            ->name('admin.marketplace.operations.souk.show');
+
+        Route::post('{id}/claim', [SoukController::class, 'claim'])
+            ->name('admin.marketplace.operations.souk.claim');
+
+        Route::post('{id}/price', [SoukController::class, 'recordPrice'])
+            ->name('admin.marketplace.operations.souk.price');
+
+        Route::post('{id}/verify', [SoukController::class, 'verify'])
+            ->name('admin.marketplace.operations.souk.verify');
+
+        Route::post('{id}/payment', [SoukController::class, 'recordPayment'])
+            ->name('admin.marketplace.operations.souk.payment');
+
+        Route::post('{id}/cancel', [SoukController::class, 'cancel'])
+            ->name('admin.marketplace.operations.souk.cancel');
     });
 
     Route::prefix('settlement')->group(function () {

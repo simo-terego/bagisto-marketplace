@@ -3,6 +3,7 @@
 namespace Simo\Marketplace\Listeners;
 
 use Simo\Marketplace\Models\Seller;
+use Simo\Marketplace\Support\SellerNotifications;
 use Webkul\Product\Models\Product;
 use Webkul\Sales\Repositories\OrderItemRepository;
 
@@ -42,6 +43,10 @@ class OrderCommissionListener
                 'commission_rate' => $rate,
                 'commission_amount' => round($discountedTotal * $rate / 100, 2),
             ], $item->id);
+        }
+
+        if ($order->wasRecentlyCreated) {
+            SellerNotifications::notifyNewOrder($order->fresh('items'));
         }
     }
 }

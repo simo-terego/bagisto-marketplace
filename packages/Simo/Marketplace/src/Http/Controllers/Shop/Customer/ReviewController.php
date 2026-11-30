@@ -46,7 +46,7 @@ class ReviewController extends Controller
             ->exists();
 
         if (! $purchased) {
-            return redirect()->back()->with('error', 'You can only review products you have purchased.');
+            return redirect()->back()->with('error', trans('marketplace::customer.reviews_flash.you_can_only_review'));
         }
 
         $already = ProductReviewProxy::modelClass()::query()
@@ -55,7 +55,7 @@ class ReviewController extends Controller
             ->exists();
 
         if ($already) {
-            return redirect()->back()->with('error', 'You have already reviewed this product.');
+            return redirect()->back()->with('error', trans('marketplace::customer.reviews_flash.you_have_already_reviewed'));
         }
 
         $product = $this->productRepository->findOrFail($productId);
@@ -71,6 +71,6 @@ class ReviewController extends Controller
         ]);
 
         return redirect()->route('shop.marketplace.customer.dashboard.index')
-            ->with('success', 'Thank you! Your review of '.$product->name.' was published.');
+            ->with('success', trans('marketplace::customer.reviews_flash.thank_you_your_review', ['name' => $product->name]));
     }
 }

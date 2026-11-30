@@ -9,6 +9,7 @@ use Simo\Marketplace\DataGrids\SellerDataGrid;
 use Simo\Marketplace\Models\Seller;
 use Simo\Marketplace\Repositories\SellerRepository;
 use Simo\Marketplace\Support\Marketplace;
+use Simo\Marketplace\Support\SellerNotifications;
 use Webkul\Admin\Http\Controllers\Controller;
 use Webkul\Product\Repositories\ProductFlatRepository;
 use Webkul\Product\Repositories\ProductRepository;
@@ -78,7 +79,7 @@ class SellerController extends Controller
         ]);
 
         return redirect()->route('admin.marketplace.sellers.index')
-            ->with('success', 'Seller created.');
+            ->with('success', trans('marketplace::sellers.flash.seller_created'));
     }
 
     /**
@@ -144,7 +145,7 @@ class SellerController extends Controller
         $this->sellerRepository->update($data, $id);
 
         return redirect()->route('admin.marketplace.sellers.index')
-            ->with('success', 'Seller updated.');
+            ->with('success', trans('marketplace::sellers.flash.seller_updated'));
     }
 
     /**
@@ -154,7 +155,7 @@ class SellerController extends Controller
     {
         $this->sellerRepository->update(['status' => Seller::STATUS_APPROVED], $id);
 
-        return redirect()->back()->with('success', 'Seller approved.');
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.seller_approved'));
     }
 
     /**
@@ -164,7 +165,7 @@ class SellerController extends Controller
     {
         $this->sellerRepository->update(['status' => Seller::STATUS_REJECTED], $id);
 
-        return redirect()->back()->with('success', 'Seller rejected.');
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.seller_rejected'));
     }
 
     /**
@@ -174,7 +175,27 @@ class SellerController extends Controller
     {
         $this->sellerRepository->update(['status' => Seller::STATUS_SUSPENDED], $id);
 
-        return redirect()->back()->with('success', 'Seller suspended.');
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.seller_suspended'));
+    }
+
+    /**
+     * Mark a seller as verified so the badge shows on their shop.
+     */
+    public function verify(int $id)
+    {
+        $this->sellerRepository->update(['is_verified' => true], $id);
+
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.seller_verified'));
+    }
+
+    /**
+     * Remove a seller's verified badge.
+     */
+    public function unverify(int $id)
+    {
+        $this->sellerRepository->update(['is_verified' => false], $id);
+
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.seller_verification_removed'));
     }
 
     /**
@@ -190,7 +211,9 @@ class SellerController extends Controller
 
         Marketplace::setProductStatus($productModel, 1);
 
-        return redirect()->back()->with('success', 'Product approved and published.');
+        SellerNotifications::notifyProduct($productModel, 'approved');
+
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.product_approved_and_published'));
     }
 
     /**
@@ -206,6 +229,8 @@ class SellerController extends Controller
 
         Marketplace::setProductStatus($productModel, 0);
 
-        return redirect()->back()->with('success', 'Product hidden from the storefront.');
+        SellerNotifications::notifyProduct($productModel, 'rejected');
+
+        return redirect()->back()->with('success', trans('marketplace::sellers.flash.product_hidden_from_the'));
     }
 }

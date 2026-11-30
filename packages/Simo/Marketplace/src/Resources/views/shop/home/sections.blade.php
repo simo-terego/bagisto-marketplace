@@ -11,8 +11,7 @@
             $subtitle = $section->setting('subtitle');
         @endphp
 
-        <section class="{{ $section->type === HomepageSection::TYPE_NOTIFICATION_BAR ? 'py-2' : 'py-8' }}" data-marketplace-section="{{ $section->type }}">
-            @if ($title && ! in_array($section->type, [HomepageSection::TYPE_STATIC_CONTENT, HomepageSection::TYPE_SERVICES_CONTENT, HomepageSection::TYPE_FOOTER_LINKS, HomepageSection::TYPE_NOTIFICATION_BAR]))
+        <section class="{{ $section->type === HomepageSection::TYPE_NOTIFICATION_BAR ? 'py-2' : 'py-8' }}" data-marketplace-section="{{ $section->type }}"> @if ($title && ! in_array($section->type, [HomepageSection::TYPE_STATIC_CONTENT, HomepageSection::TYPE_SERVICES_CONTENT, HomepageSection::TYPE_FOOTER_LINKS, HomepageSection::TYPE_NOTIFICATION_BAR]))
                 <div class="mb-4 flex items-end justify-between gap-4">
                     <div>
                         <h2 class="text-xl font-bold text-zinc-800">{{ $title }}</h2>
@@ -64,8 +63,8 @@
                             @endforeach
                         </div>
                         <div class="mt-2 flex gap-2">
-                            <button type="button" data-mp-prev class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">&larr; Prev</button>
-                            <button type="button" data-mp-next class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">Next &rarr;</button>
+                            <button type="button" data-mp-prev class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">{{ trans('marketplace::shop.home_sections.prev') }}</button>
+                            <button type="button" data-mp-next class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">{{ trans('marketplace::shop.home_sections.next') }}</button>
                         </div>
                     @endif
                     @break
@@ -82,7 +81,7 @@
                             @else
                                 <span>{{ $barText }}</span>
                             @endif
-                            <button type="button" data-mp-dismiss aria-label="Dismiss announcement" class="shrink-0 rounded px-1 text-lg leading-none hover:bg-amber-600">&times;</button>
+                            <button type="button" data-mp-dismiss aria-label="{{ trans('marketplace::shop.home_sections.dismiss_announcement') }}" class="shrink-0 rounded px-1 text-lg leading-none hover:bg-amber-600">{{ trans('marketplace::shop.home_sections.text') }}</button>
                         </div>
                     @endif
                     @break
@@ -95,11 +94,11 @@
                         @endforeach
                     </div>
                     @if ($grid['products']->isEmpty())
-                        <p class="text-sm text-zinc-500">No products match this grid yet.</p>
+                        <p class="text-sm text-zinc-500">{{ trans('marketplace::shop.home_sections.no_products_match_this') }}</p>
                     @endif
                     @if ($grid['has_more'] && $section->setting('show_more', '1') !== '0')
                         <div class="mt-6 text-center">
-                            <button type="button" data-mp-load-more data-page="2" data-section="{{ $section->id }}" data-per-page="{{ $grid['per_page'] }}" class="rounded-md border border-zinc-300 px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Show more</button>
+                            <button type="button" data-mp-load-more data-page="2" data-section="{{ $section->id }}" data-per-page="{{ $grid['per_page'] }}" class="rounded-md border border-zinc-300 px-6 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50">{{ trans('marketplace::shop.home_sections.show_more') }}</button>
                         </div>
                     @endif
                     @break
@@ -108,28 +107,15 @@
                     @if ($data['sellers']->isNotEmpty())
                         <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                             @foreach ($data['sellers'] as $seller)
-                                <a href="{{ route('shop.marketplace.seller.shop', $seller->slug) }}" class="overflow-hidden rounded-lg border border-zinc-200 bg-white transition hover:shadow-md">
-                                    @if ($seller->banner_path)
-                                        <img src="{{ Storage::url($seller->banner_path) }}" alt="{{ $seller->shop_name }}" loading="lazy" class="h-24 w-full object-cover">
-                                    @else
-                                        <div class="flex h-24 items-center justify-center bg-gradient-to-r from-teal-600 to-blue-600 text-2xl font-bold text-white">{{ mb_substr($seller->shop_name, 0, 1) }}</div>
-                                    @endif
-                                    <div class="flex items-center gap-3 p-4">
-                                        @if ($seller->logo_path)
-                                            <img src="{{ Storage::url($seller->logo_path) }}" alt="{{ $seller->shop_name }} logo" loading="lazy" class="h-10 w-10 shrink-0 rounded-full object-cover">
-                                        @else
-                                            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-lg font-bold text-zinc-500">{{ mb_substr($seller->shop_name, 0, 1) }}</div>
-                                        @endif
-                                        <div class="min-w-0">
-                                            <p class="truncate text-sm font-semibold text-zinc-800">{{ $seller->shop_name }}</p>
-                                            <p class="text-xs text-zinc-500">{{ $seller->products_count }} {{ $seller->products_count === 1 ? 'product' : 'products' }}</p>
-                                        </div>
-                                    </div>
-                                </a>
+                                @include('marketplace::shop.partials.store-card', [
+                                    'seller' => $seller,
+                                    'productsCount' => $seller->products_count,
+                                    'compact' => true,
+                                ])
                             @endforeach
                         </div>
                     @else
-                        <p class="text-sm text-zinc-500">No featured stores yet.</p>
+                        <p class="text-sm text-zinc-500">{{ trans('marketplace::shop.home_sections.no_featured_stores_yet') }}</p>
                     @endif
                     @break
 
@@ -140,7 +126,7 @@
                         @endforeach
                     </div>
                     @if ($data['products']->isEmpty())
-                        <p class="text-sm text-zinc-500">No best sellers yet — products will appear here once orders come in.</p>
+                        <p class="text-sm text-zinc-500">{{ trans('marketplace::shop.home_sections.no_best_sellers_yet') }}</p>
                     @endif
                     @break
 
@@ -149,19 +135,18 @@
                     @if ($deal)
                         <div class="flex flex-col gap-6 rounded-lg border border-red-200 bg-red-50 p-6 md:flex-row md:items-center">
                             <div class="md:w-1/2">
-                                <p class="text-xs font-bold uppercase tracking-wide text-red-600">Today's Deal — ends in</p>
+                                <p class="text-xs font-bold uppercase tracking-wide text-red-600">{{ trans('marketplace::shop.home_sections.today_s_deal_ends') }}</p>
                                 <p class="mt-1 text-3xl font-bold tabular-nums text-zinc-900" data-mp-countdown="{{ $section->setting('ends_at') }}">--:--:--</p>
                                 <h3 class="mt-3 text-lg font-semibold text-zinc-800">{{ $deal->name }}</h3>
                                 <p class="mt-1 text-xl font-bold text-red-600">{{ core()->formatPrice($deal->special_price ?: $deal->price) }}</p>
                                 @if ($deal->special_price)
                                     <p class="text-sm text-zinc-500"><span class="line-through">{{ core()->formatPrice($deal->price) }}</span></p>
                                 @endif
-                                <a href="{{ route('shop.product_or_category.index', $deal->url_key) }}" class="mt-4 inline-block rounded-md bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700">Shop the deal</a>
+                                <a href="{{ route('shop.product_or_category.index', $deal->url_key) }}" class="mt-4 inline-block rounded-md bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-700">{{ trans('marketplace::shop.home_sections.shop_the_deal') }}</a>
                             </div>
                             <div class="md:w-1/2">
                                 @if ($deal->base_image)
-                                    <img src="{{ Storage::url($deal->base_image) }}" alt="{{ $deal->name }}" loading="lazy" class="h-64 w-full rounded-lg object-cover">
-                                @endif
+                                    <img src="{{ Storage::url($deal->base_image) }}" alt="{{ $deal->name }}" loading="lazy" class="h-64 w-full rounded-lg object-cover"> @endif
                             </div>
                         </div>
                     @endif
@@ -173,8 +158,7 @@
                         @foreach ($data['categories'] as $category)
                             <a href="{{ route('shop.product_or_category.index', $category->slug) }}" class="w-40 shrink-0 overflow-hidden rounded-lg border border-zinc-200 bg-white text-center hover:shadow-md">
                                 @if ($category->image)
-                                    <img src="{{ Storage::url($category->image) }}" alt="{{ $category->name }}" loading="lazy" class="h-32 w-full object-cover">
-                                @else
+                                    <img src="{{ Storage::url($category->image) }}" alt="{{ $category->name }}" loading="lazy" class="h-32 w-full object-cover"> @else
                                     <div class="flex h-32 items-center justify-center bg-zinc-100 text-3xl text-zinc-300">{{ mb_substr($category->name, 0, 1) }}</div>
                                 @endif
                                 <p class="px-2 py-3 text-sm font-semibold text-zinc-800">{{ $category->name }}</p>
@@ -182,8 +166,8 @@
                         @endforeach
                     </div>
                     <div class="mt-2 flex gap-2">
-                        <button type="button" data-mp-prev class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">&larr; Prev</button>
-                        <button type="button" data-mp-next class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">Next &rarr;</button>
+                        <button type="button" data-mp-prev class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">{{ trans('marketplace::shop.home_sections.prev') }}</button>
+                        <button type="button" data-mp-next class="rounded-md border border-zinc-300 px-3 py-1 text-sm text-zinc-700 hover:bg-zinc-50">{{ trans('marketplace::shop.home_sections.next') }}</button>
                     </div>
                     @break
 
@@ -201,16 +185,16 @@
                             @endforeach
                         </div>
                     @else
-                        <p class="text-sm text-zinc-500">No customer reviews yet — be the first to review a product you bought.</p>
+                        <p class="text-sm text-zinc-500">{{ trans('marketplace::shop.home_sections.no_customer_reviews_yet') }}</p>
                     @endif
                     @break
 
                 @case (HomepageSection::TYPE_WHY_SHOP_WITH_US)
                     <div class="grid gap-4 text-center md:grid-cols-4">
-                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">COD</p><p class="mt-2 text-sm font-semibold">Cash on Delivery</p><p class="mt-1 text-xs text-zinc-500">Pay when your order arrives.</p></div>
-                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">24–48h</p><p class="mt-2 text-sm font-semibold">Fast Delivery</p><p class="mt-1 text-xs text-zinc-500">Across all Moroccan cities.</p></div>
-                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">Verified</p><p class="mt-2 text-sm font-semibold">Buyer Protection</p><p class="mt-1 text-xs text-zinc-500">Verified sellers, real reviews.</p></div>
-                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">Returns</p><p class="mt-2 text-sm font-semibold">Easy Returns</p><p class="mt-1 text-xs text-zinc-500">Cancel or return from your account.</p></div>
+                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">COD</p><p class="mt-2 text-sm font-semibold">{{ trans('marketplace::shop.home_sections.cash_on_delivery') }}</p><p class="mt-1 text-xs text-zinc-500">{{ trans('marketplace::shop.home_sections.pay_when_your_order') }}</p></div>
+                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">{{ trans('marketplace::shop.home_sections.24_48h') }}</p><p class="mt-2 text-sm font-semibold">{{ trans('marketplace::shop.home_sections.fast_delivery') }}</p><p class="mt-1 text-xs text-zinc-500">{{ trans('marketplace::shop.home_sections.across_all_moroccan_cities') }}</p></div>
+                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">{{ trans('marketplace::shop.home_sections.verified') }}</p><p class="mt-2 text-sm font-semibold">{{ trans('marketplace::shop.home_sections.buyer_protection') }}</p><p class="mt-1 text-xs text-zinc-500">{{ trans('marketplace::shop.home_sections.verified_sellers_real_reviews') }}</p></div>
+                        <div class="rounded-lg border border-zinc-200 bg-white p-5"><p class="text-lg font-bold text-blue-600">{{ trans('marketplace::shop.home_sections.returns') }}</p><p class="mt-2 text-sm font-semibold">{{ trans('marketplace::shop.home_sections.easy_returns') }}</p><p class="mt-1 text-xs text-zinc-500">{{ trans('marketplace::shop.home_sections.cancel_or_return_from') }}</p></div>
                     </div>
                     @break
 

@@ -1,12 +1,12 @@
 <x-shop::layouts>
     <x-slot:title>
-        Import products
+        {{ trans('marketplace::seller.products_index.import_products') }}
     </x-slot>
 
     <div class="mx-auto max-w-4xl px-4 py-10">
-        <h1 class="text-2xl font-bold text-zinc-800">Import products</h1>
+        <h1 class="text-2xl font-bold text-zinc-800">{{ trans('marketplace::seller.products_index.import_products') }}</h1>
 
-        <p class="mt-2 text-sm text-zinc-600">Found {{ count($products) }} products on the {{ $platform === 'woocommerce' ? 'WooCommerce' : 'Shopify' }} store <span class="font-medium">{{ $storeUrl }}</span>. Tick the ones to import (all are selected by default), then click Import.</p>
+        <p class="mt-2 text-sm text-zinc-600">{{ trans('marketplace::seller.import_preview.found_value_products_on', ['value' => count($products), 'platform' => $platform === 'woocommerce' ? 'WooCommerce' : 'Shopify']) }} <span class="font-medium">{{ $storeUrl }}</span>{{ trans('marketplace::seller.import_preview.tick_the_ones_to') }}</p>
 
         @if (session('error'))
             <div class="mt-6 rounded-md bg-red-50 p-4 text-sm text-red-700">{{ session('error') }}</div>
@@ -16,10 +16,10 @@
             @csrf
 
             <div class="max-w-md">
-                <label class="mb-1 block text-sm font-medium text-zinc-700">Category for imported products</label>
+                <label class="mb-1 block text-sm font-medium text-zinc-700">{{ trans('marketplace::seller.import_preview.category_for_imported_products') }}</label>
                 <select name="category_id"
                     class="w-full rounded-md border border-zinc-300 px-3 py-2 text-sm focus:border-blue-500 focus:outline-none">
-                    <option value="">Imported (a new category is created)</option>
+                    <option value="">{{ trans('marketplace::seller.import_preview.imported_a_new_category') }}</option>
                     @foreach ($categories as $id => $name)
                         <option value="{{ $id }}">{{ $name }}</option>
                     @endforeach
@@ -48,7 +48,7 @@
                         <span class="text-right text-sm">
                             <span class="block font-bold text-zinc-900">{{ core()->formatPrice($product['price']) }}</span>
                             @if ($product['special_price'])
-                                <span class="block text-xs text-red-600">Sale: {{ core()->formatPrice($product['special_price']) }}</span>
+                                <span class="block text-xs text-red-600">{{ trans('marketplace::seller.import_preview.sale_value', ['value' => core()->formatPrice($product['special_price'])]) }}</span>
                             @endif
                         </span>
                     </label>
@@ -56,8 +56,8 @@
             </div>
 
             <div class="mt-6 flex gap-2">
-                <button type="submit" class="rounded-md bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">Import selected products</button>
-                <a href="{{ route('shop.marketplace.seller.import.index') }}" class="rounded-md border border-zinc-300 px-6 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50">Back</a>
+                <button type="submit" class="rounded-md bg-blue-500 px-6 py-2.5 text-sm font-semibold text-white hover:bg-blue-700">{{ trans('marketplace::seller.import_preview.import_selected_products') }}</button>
+                <a href="{{ route('shop.marketplace.seller.import.index') }}" class="rounded-md border border-zinc-300 px-6 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50">{{ trans('marketplace::seller.import_preview.back') }}</a>
             </div>
         </form>
     </div>

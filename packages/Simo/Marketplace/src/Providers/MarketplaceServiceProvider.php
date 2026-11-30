@@ -2,9 +2,32 @@
 
 namespace Simo\Marketplace\Providers;
 
+use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
+use Simo\Marketplace\Console\Commands\ActivateAllProducts;
+use Simo\Marketplace\Console\Commands\AddDoshiftImages;
+use Simo\Marketplace\Console\Commands\CheckZeroStock;
+use Simo\Marketplace\Console\Commands\EscalateSoukTasks;
+use Simo\Marketplace\Console\Commands\FixAllProducts;
+use Simo\Marketplace\Console\Commands\FixDoshiftProducts;
+use Simo\Marketplace\Console\Commands\GenerateCodImportKey;
+use Simo\Marketplace\Console\Commands\GenerateProductImportKey;
+use Simo\Marketplace\Console\Commands\GenerateSitemap;
+use Simo\Marketplace\Console\Commands\ImportBricolyaProducts;
+use Simo\Marketplace\Console\Commands\ImportDoshiftProducts;
+use Simo\Marketplace\Console\Commands\ImportJeutopiaProducts;
+use Simo\Marketplace\Console\Commands\ImportKidymartProducts;
+use Simo\Marketplace\Console\Commands\ImportMicroplanetProducts;
+use Simo\Marketplace\Console\Commands\ImportMyKitchenGlowProducts;
+use Simo\Marketplace\Console\Commands\ImportNoveProducts;
+use Simo\Marketplace\Console\Commands\ImportTotalOutillageProducts;
+use Simo\Marketplace\Console\Commands\JemlaCleanup;
+use Simo\Marketplace\Console\Commands\PruneProductViewDays;
+use Simo\Marketplace\Console\Commands\RandomizeSkus;
+use Simo\Marketplace\Console\Commands\SendAbandonedCartReminders;
+use Simo\Marketplace\Console\Commands\SyncCourierTracking;
 use Simo\Marketplace\Listeners\CodCaseListener;
 use Simo\Marketplace\Listeners\LoyaltyCartListener;
 use Simo\Marketplace\Listeners\OrderCommissionListener;
@@ -13,6 +36,7 @@ use Simo\Marketplace\Listeners\OrderPlacedLoyaltyListener;
 use Simo\Marketplace\Listeners\ProductViewCounterListener;
 use Simo\Marketplace\Listeners\RecentlyViewedListener;
 use Simo\Marketplace\Listeners\RefundLoyaltyListener;
+use Simo\Marketplace\Listeners\SoukStockListener;
 use Simo\Marketplace\Models\Seller;
 use Simo\Marketplace\Support\HomepageSections;
 use Simo\Marketplace\Support\LoyaltyPoints;
@@ -65,6 +89,47 @@ class MarketplaceServiceProvider extends ServiceProvider
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'marketplace');
 
+        $this->loadTranslationsFrom(__DIR__.'/../Resources/lang', 'marketplace');
+
+        $this->commands([
+            PruneProductViewDays::class,
+            GenerateSitemap::class,
+            SyncCourierTracking::class,
+            SendAbandonedCartReminders::class,
+            CheckZeroStock::class,
+            EscalateSoukTasks::class,
+            GenerateCodImportKey::class,
+            GenerateProductImportKey::class,
+            ImportBricolyaProducts::class,
+            ImportDoshiftProducts::class,
+            ImportJeutopiaProducts::class,
+            ImportKidymartProducts::class,
+            ImportMicroplanetProducts::class,
+            ImportMyKitchenGlowProducts::class,
+            ImportNoveProducts::class,
+            ImportTotalOutillageProducts::class,
+            FixDoshiftProducts::class,
+            AddDoshiftImages::class,
+            RandomizeSkus::class,
+            ActivateAllProducts::class,
+            FixAllProducts::class,
+            JemlaCleanup::class,
+        ]);
+
+        $this->callAfterResolving(Schedule::class, function (Schedule $schedule) {
+            $schedule->command('marketplace:prune-product-view-days')->weekly();
+
+            $schedule->command('marketplace:sitemap:generate')->daily();
+
+            $schedule->command('marketplace:couriers:sync-tracking')->everyThirtyMinutes();
+
+            $schedule->command('marketplace:whatsapp:abandoned-carts')->everyFifteenMinutes();
+
+            $schedule->command('marketplace:souk:check-zero-stock')->everyThirtyMinutes();
+
+            $schedule->command('marketplace:souk:escalate')->hourly();
+        });
+
         Route::middleware(['web', 'shop'])
             ->group(__DIR__.'/../Routes/seller-routes.php');
 
@@ -81,6 +146,11 @@ class MarketplaceServiceProvider extends ServiceProvider
         Route::middleware(['web', 'admin'])
             ->prefix(config('app.admin_url'))
             ->group(__DIR__.'/../Routes/operations-admin-routes.php');
+
+        Route::middleware(['api'])
+            ->group(__DIR__.'/../Routes/api-routes.php');
+
+        Event::listen('catalog.product.update.after', SoukStockListener::class);
 
         Event::listen('checkout.order.save.after', OrderCommissionListener::class);
 

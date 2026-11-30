@@ -2,6 +2,7 @@
 
 use App\Providers\AppServiceProvider;
 use Simo\Marketplace\Providers\MarketplaceServiceProvider;
+use Simo\Marketplace\Providers\PromotionsServiceProvider;
 use Webkul\Admin\Providers\AdminServiceProvider;
 use Webkul\Attribute\Providers\AttributeServiceProvider;
 use Webkul\BookingProduct\Providers\BookingProductServiceProvider;
@@ -96,5 +97,6 @@ return [
     TaxServiceProvider::class,
     ThemeServiceProvider::class,
     MarketplaceServiceProvider::class,
+    PromotionsServiceProvider::class,
     UserServiceProvider::class,
 ];

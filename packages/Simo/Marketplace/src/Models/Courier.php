@@ -17,7 +17,7 @@ class Courier extends Model
     /**
      * External courier codes.
      */
-    public const EXTERNAL_CODES = ['sendit', 'ozone', 'cathedis', 'speedaf', 'amana', 'demo'];
+    public const EXTERNAL_CODES = ['sendit', 'ozone', 'cathedis', 'speedaf', 'vitis', 'amana', 'demo'];
 
     /**
      * The table associated with the model.

@@ -1,27 +1,27 @@
 <x-admin::layouts>
     <x-slot:title>
-        Shipments
+        {{ trans('marketplace::operations.dispatch_shipments.shipments') }}
     </x-slot>
 
     <div class="flex items-center justify-between">
-        <p class="text-xl font-bold text-gray-800 dark:text-white">Shipments</p>
-        <a href="{{ route('admin.marketplace.operations.dispatch.board') }}" class="rounded-md bg-gray-600 px-3 py-1.5 text-xs font-semibold text-white">Dispatch board</a>
+        <p class="text-xl font-bold text-gray-800 dark:text-white">{{ trans('marketplace::operations.dispatch_shipments.shipments') }}</p>
+        <a href="{{ route('admin.marketplace.operations.dispatch.board') }}" class="rounded-md bg-gray-600 px-3 py-1.5 text-xs font-semibold text-white">{{ trans('marketplace::operations.dispatch_shipments.dispatch_board') }}</a>
     </div>
 
     @if ($shipments->isEmpty())
-        <p class="mt-6 text-sm text-gray-600 dark:text-gray-300">No shipments yet.</p>
+        <p class="mt-6 text-sm text-gray-600 dark:text-gray-300">{{ trans('marketplace::operations.dispatch_shipments.no_shipments_yet') }}</p>
     @else
         <div class="mt-6 overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
             <table class="w-full text-left text-sm">
                 <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-400">
                     <tr>
-                        <th class="px-4 py-3">Tracking</th>
-                        <th class="px-4 py-3">Order</th>
-                        <th class="px-4 py-3">Courier / Driver</th>
-                        <th class="px-4 py-3">Status</th>
+                        <th class="px-4 py-3">{{ trans('marketplace::operations.crm_show.tracking') }}</th>
+                        <th class="px-4 py-3">{{ trans('marketplace::operations.crm_queue.order') }}</th>
+                        <th class="px-4 py-3">{{ trans('marketplace::operations.dispatch_shipments.courier_driver') }}</th>
+                        <th class="px-4 py-3">{{ trans('marketplace::operations.dispatch_shipments.status') }}</th>
                         <th class="px-4 py-3">COD</th>
-                        <th class="px-4 py-3">Fee</th>
-                        <th class="px-4 py-3">Dispatched</th>
+                        <th class="px-4 py-3">{{ trans('marketplace::operations.dispatch_shipments.fee') }}</th>
+                        <th class="px-4 py-3">{{ trans('marketplace::operations.dispatch_shipments.dispatched') }}</th>
                         <th class="px-4 py-3"></th>
                     </tr>
                 </thead>
@@ -37,8 +37,8 @@
                             <td class="px-4 py-3">{{ $shipment->dispatched_at?->format('Y-m-d H:i') ?? '—' }}</td>
                             <td class="px-4 py-3">
                                 <div class="flex gap-2">
-                                    <a href="{{ route('admin.marketplace.operations.dispatch.show', $shipment->id) }}" class="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">View</a>
-                                    <a href="{{ route('admin.marketplace.operations.dispatch.label', $shipment->id) }}" target="_blank" class="rounded-md bg-gray-600 px-3 py-1.5 text-xs font-semibold text-white">Label</a>
+                                    <a href="{{ route('admin.marketplace.operations.dispatch.show', $shipment->id) }}" class="rounded-md bg-blue-600 px-3 py-1.5 text-xs font-semibold text-white">{{ trans('marketplace::operations.dispatch_shipments.view') }}</a>
+                                    <a href="{{ route('admin.marketplace.operations.dispatch.label', $shipment->id) }}" target="_blank" class="rounded-md bg-gray-600 px-3 py-1.5 text-xs font-semibold text-white">{{ trans('marketplace::operations.dispatch_shipments.label') }}</a>
                                 </div>
                             </td>
                         </tr>

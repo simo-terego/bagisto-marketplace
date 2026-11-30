@@ -142,6 +142,24 @@ class CourierController extends Controller
     }
 
     /**
+     * Test the courier provider connection without creating anything.
+     */
+    public function test(int $id)
+    {
+        $courier = $this->courierRepository->findOrFail($id);
+
+        $result = CourierAdapterFactory::make($courier->code)->testConnection($courier);
+
+        if ($result['ok'] ?? false) {
+            return redirect()->route('admin.marketplace.operations.couriers.index')
+                ->with('success', trans('marketplace::couriers.test_ok'));
+        }
+
+        return redirect()->route('admin.marketplace.operations.couriers.index')
+            ->with('error', trans('marketplace::couriers.test_failed', ['error' => $result['error'] ?? 'Unknown error.']));
+    }
+
+    /**
      * Toggle a courier or driver active/inactive.
      */
     public function toggle(int $id)

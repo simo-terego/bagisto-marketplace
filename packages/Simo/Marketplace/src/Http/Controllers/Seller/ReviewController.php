@@ -87,6 +87,6 @@ class ReviewController extends Controller
         }
 
         return redirect()->route('shop.marketplace.seller.reviews.index')
-            ->with('success', 'Reply saved.');
+            ->with('success', trans('marketplace::seller.reviews_flash.reply_saved'));
     }
 }

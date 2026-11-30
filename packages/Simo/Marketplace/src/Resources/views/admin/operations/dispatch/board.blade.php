@@ -1,11 +1,11 @@
 <x-admin::layouts>
     <x-slot:title>
-        Dispatch Board
+        {{ trans('marketplace::operations.dispatch_board.dispatch_board') }}
     </x-slot>
 
     <div class="flex items-center justify-between">
-        <p class="text-xl font-bold text-gray-800 dark:text-white">Dispatch board — ready to ship</p>
-        <a href="{{ route('admin.marketplace.operations.dispatch.shipments') }}" class="rounded-md bg-gray-600 px-3 py-1.5 text-xs font-semibold text-white">All shipments</a>
+        <p class="text-xl font-bold text-gray-800 dark:text-white">{{ trans('marketplace::operations.dispatch_board.dispatch_board_ready_to') }}</p>
+        <a href="{{ route('admin.marketplace.operations.dispatch.shipments') }}" class="rounded-md bg-gray-600 px-3 py-1.5 text-xs font-semibold text-white">{{ trans('marketplace::operations.dispatch_board.all_shipments') }}</a>
     </div>
 
     @if (session('success'))
@@ -17,7 +17,7 @@
     @endif
 
     @if ($cases->isEmpty())
-        <p class="mt-6 text-sm text-gray-600 dark:text-gray-300">No orders ready to ship.</p>
+        <p class="mt-6 text-sm text-gray-600 dark:text-gray-300">{{ trans('marketplace::operations.dispatch_board.no_orders_ready_to') }}</p>
     @else
         <form method="POST" action="{{ route('admin.marketplace.operations.dispatch.assign') }}" class="mt-6">
             @csrf
@@ -26,11 +26,11 @@
                     <thead class="bg-gray-50 text-xs uppercase text-gray-500 dark:bg-gray-800 dark:text-gray-400">
                         <tr>
                             <th class="px-4 py-3"></th>
-                            <th class="px-4 py-3">Order</th>
-                            <th class="px-4 py-3">Customer</th>
-                            <th class="px-4 py-3">Phone</th>
-                            <th class="px-4 py-3">City</th>
-                            <th class="px-4 py-3">COD amount</th>
+                            <th class="px-4 py-3">{{ trans('marketplace::operations.crm_queue.order') }}</th>
+                            <th class="px-4 py-3">{{ trans('marketplace::operations.crm_show.customer') }}</th>
+                            <th class="px-4 py-3">{{ trans('marketplace::operations.crm_show.phone') }}</th>
+                            <th class="px-4 py-3">{{ trans('marketplace::operations.crm_show.city') }}</th>
+                            <th class="px-4 py-3">{{ trans('marketplace::operations.crm_show.cod_amount') }}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-gray-100 bg-white dark:divide-gray-800 dark:bg-gray-900">
@@ -51,7 +51,7 @@
 
             <div class="mt-4 flex flex-wrap items-end gap-4">
                 <div>
-                    <label class="text-xs font-semibold uppercase text-gray-500">Courier (external)</label>
+                    <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.dispatch_board.courier_external') }}</label>
                     <select name="courier_id" class="mt-1 rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                         <option value="">—</option>
                         @foreach ($couriers as $courier)
@@ -60,7 +60,7 @@
                     </select>
                 </div>
                 <div>
-                    <label class="text-xs font-semibold uppercase text-gray-500">Driver (in-house)</label>
+                    <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.dispatch_board.driver_in_house') }}</label>
                     <select name="driver_id" class="mt-1 rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                         <option value="">—</option>
                         @foreach ($drivers as $driver)
@@ -68,9 +68,9 @@
                         @endforeach
                     </select>
                 </div>
-                <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Dispatch selected</button>
+                <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">{{ trans('marketplace::operations.dispatch_board.dispatch_selected') }}</button>
             </div>
-            <p class="mt-2 text-xs text-gray-500">Choose either a courier or a driver, not both. The tracking number comes from the courier adapter, or a manual number is generated when the adapter cannot reach the carrier.</p>
+            <p class="mt-2 text-xs text-gray-500">{{ trans('marketplace::operations.dispatch_board.choose_either_a_courier') }}</p>
         </form>
     @endif
 </x-admin::layouts>

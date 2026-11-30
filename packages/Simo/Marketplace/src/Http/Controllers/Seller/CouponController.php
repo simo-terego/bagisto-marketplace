@@ -80,7 +80,7 @@ class CouponController extends Controller
 
         return redirect()
             ->route('shop.marketplace.seller.coupons.index')
-            ->with('success', 'Coupon created. It applies at checkout to the selected products.');
+            ->with('success', trans('marketplace::seller.coupons_flash.coupon_created_it_applies'));
     }
 
     /**
@@ -130,7 +130,7 @@ class CouponController extends Controller
 
         return redirect()
             ->route('shop.marketplace.seller.coupons.index')
-            ->with('success', 'Coupon updated.');
+            ->with('success', trans('marketplace::seller.coupons_flash.coupon_updated'));
     }
 
     /**
@@ -153,7 +153,7 @@ class CouponController extends Controller
 
         return redirect()
             ->route('shop.marketplace.seller.coupons.index')
-            ->with('success', $coupon->is_active ? 'Coupon switched on.' : 'Coupon switched off — it no longer discounts at checkout.');
+            ->with('success', $coupon->is_active ? trans('marketplace::seller.coupons_flash.coupon_switched_on') : trans('marketplace::seller.coupons_flash.coupon_switched_off_it'));
     }
 
     /**
@@ -178,7 +178,7 @@ class CouponController extends Controller
 
         return redirect()
             ->route('shop.marketplace.seller.coupons.index')
-            ->with('success', 'Coupon deleted.');
+            ->with('success', trans('marketplace::seller.coupons_flash.coupon_deleted'));
     }
 
     /**
@@ -198,7 +198,7 @@ class CouponController extends Controller
                     $code = strtoupper(trim($value));
 
                     if ($this->sellerCouponService->isCodeTaken($code, $coupon?->cart_rule_id)) {
-                        $fail('Coupon code '.$code.' is already in use.');
+                        $fail(trans('marketplace::seller.coupons_flash.code_already_in_use', ['code' => $code]));
                     }
                 },
             ],

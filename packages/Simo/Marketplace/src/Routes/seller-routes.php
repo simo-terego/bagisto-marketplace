@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Facades\Route;
 use Simo\Marketplace\Http\Controllers\Seller\CouponController;
+use Simo\Marketplace\Http\Controllers\Seller\CsvImportController;
 use Simo\Marketplace\Http\Controllers\Seller\DashboardController;
 use Simo\Marketplace\Http\Controllers\Seller\ImportController;
 use Simo\Marketplace\Http\Controllers\Seller\OrderController;
@@ -85,6 +86,12 @@ Route::prefix('seller')->middleware(SellerAuthenticate::class)->group(function (
 
     Route::get('import', [ImportController::class, 'index'])
         ->name('shop.marketplace.seller.import.index');
+
+    Route::get('csv-import', [CsvImportController::class, 'index'])
+        ->name('shop.marketplace.seller.csv_import.index');
+
+    Route::post('csv-import', [CsvImportController::class, 'store'])
+        ->name('shop.marketplace.seller.csv_import.store');
 
     Route::post('import/fetch', [ImportController::class, 'fetch'])
         ->name('shop.marketplace.seller.import.fetch');

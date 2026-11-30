@@ -5,9 +5,10 @@ namespace Simo\Marketplace\Couriers;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Simo\Marketplace\Models\Courier;
+use Simo\Marketplace\Models\Shipment;
 use Webkul\Sales\Models\Order;
 
-class HttpCourierAdapter implements CourierAdapterInterface
+class HttpCourierAdapter extends AbstractCourierAdapter
 {
     /**
      * Create a config-driven HTTP courier adapter.
@@ -27,33 +28,15 @@ class HttpCourierAdapter implements CourierAdapterInterface
         return $this->code;
     }
 
-    public function dispatch(Order $order, Courier $courier): array
+    public function createParcel(Order $order, Courier $courier): array
     {
-        $credentials = $courier->api_credentials ?? [];
+        $credentials = $this->credentials($courier);
 
-        $apiUrl = (string) ($credentials['api_url'] ?? '');
-        $apiKey = (string) ($credentials['api_key'] ?? '');
+        $this->requireCredentials($credentials, ['api_url', 'api_key']);
 
-        if ($apiUrl === '' || $apiKey === '') {
-            throw new \RuntimeException('Courier '.$this->code.' is not configured: set its API URL and API key on the courier record.');
-        }
-
-        $address = $order->shipping_address ?? $order->billing_address;
-
-        $response = Http::withToken($apiKey)
+        $response = Http::withToken($credentials['api_key'])
             ->timeout(20)
-            ->post($apiUrl, [
-                'reference' => $order->increment_id,
-                'amount' => (float) $order->grand_total,
-                'currency' => 'MAD',
-                'payment_mode' => 'COD',
-                'customer' => [
-                    'name' => trim(($order->customer_first_name ?? '').' '.($order->customer_last_name ?? '')),
-                    'phone' => $address?->phone ?? '',
-                    'city' => $address?->city,
-                    'address' => $address?->address,
-                ],
-            ]);
+            ->post($credentials['api_url'], $this->parcelPayload($order, $courier));
 
         if (! $response->successful()) {
             Log::error('Marketplace: courier dispatch failed.', [
@@ -66,11 +49,43 @@ class HttpCourierAdapter implements CourierAdapterInterface
         }
 
         return [
-            'tracking_number' => $response->json('tracking_number')
-                ?? $response->json('trackingNumber')
-                ?? $response->json('data.tracking_number'),
+            'tracking_number' => $this->trackingNumberFrom($response->json() ?? []),
             'status' => 'dispatched',
             'courier' => $this->code,
         ];
+    }
+
+    public function trackParcel(string $trackingNumber, Courier $courier): array
+    {
+        return [
+            'tracking_number' => $trackingNumber,
+            'status' => Shipment::STATUS_DISPATCHED,
+            'raw_status' => 'unknown',
+            'events' => [],
+        ];
+    }
+
+    public function testConnection(Courier $courier): array
+    {
+        $credentials = $this->credentials($courier);
+
+        if (empty($credentials['api_url']) || empty($credentials['api_key'])) {
+            return ['ok' => false, 'error' => 'Courier '.$this->code.' is not configured: set its API URL and API key on the courier record.'];
+        }
+
+        try {
+            $response = Http::withToken($credentials['api_key'])->timeout(10)->get($credentials['api_url']);
+
+            return $response->successful()
+                ? ['ok' => true, 'error' => null]
+                : ['ok' => false, 'error' => 'Courier '.$this->code.' responded with HTTP '.$response->status().'.'];
+        } catch (\Throwable $e) {
+            return ['ok' => false, 'error' => $e->getMessage()];
+        }
+    }
+
+    public function cancelParcel(string $trackingNumber, Courier $courier): array
+    {
+        return ['ok' => false, 'error' => 'Courier '.$this->code.' has no cancel endpoint configured. Cancel the parcel in the carrier dashboard.'];
     }
 }

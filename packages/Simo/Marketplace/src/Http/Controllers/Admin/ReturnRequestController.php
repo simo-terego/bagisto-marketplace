@@ -48,7 +48,7 @@ class ReturnRequestController extends Controller
 
         if ($request->status !== ReturnRequest::STATUS_PENDING) {
             return redirect()->route('admin.marketplace.returns.index')
-                ->with('error', 'Only a pending request can be approved.');
+                ->with('error', trans('marketplace::admin.returns_flash.only_a_pending_request_2'));
         }
 
         $order = $this->orderRepository->findOrFail($request->order_id);
@@ -57,7 +57,7 @@ class ReturnRequestController extends Controller
         if ($request->type === ReturnRequest::TYPE_CANCEL) {
             if (! $this->orderRepository->cancel($order)) {
                 return redirect()->route('admin.marketplace.returns.index')
-                    ->with('error', 'The order could not be cancelled (it may already be invoiced or shipped). Reject the request instead, or cancel it from the order page.');
+                    ->with('error', trans('marketplace::admin.returns_flash.the_order_could_not'));
             }
         } else {
             $this->orderRepository->update(['status' => Order::STATUS_CLOSED], $order->id);
@@ -75,7 +75,7 @@ class ReturnRequestController extends Controller
         ], $id);
 
         return redirect()->route('admin.marketplace.returns.index')
-            ->with('success', 'Request approved and the order was updated.');
+            ->with('success', trans('marketplace::admin.returns_flash.request_approved_and_the'));
     }
 
     /**
@@ -87,7 +87,7 @@ class ReturnRequestController extends Controller
 
         if ($request->status !== ReturnRequest::STATUS_PENDING) {
             return redirect()->route('admin.marketplace.returns.index')
-                ->with('error', 'Only a pending request can be rejected.');
+                ->with('error', trans('marketplace::admin.returns_flash.only_a_pending_request'));
         }
 
         $data = request()->validate([
@@ -102,6 +102,6 @@ class ReturnRequestController extends Controller
         ], $id);
 
         return redirect()->route('admin.marketplace.returns.index')
-            ->with('success', 'Request rejected. The order is unchanged.');
+            ->with('success', trans('marketplace::admin.returns_flash.request_rejected_the_order'));
     }
 }

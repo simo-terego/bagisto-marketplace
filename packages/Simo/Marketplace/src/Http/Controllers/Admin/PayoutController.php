@@ -4,6 +4,7 @@ namespace Simo\Marketplace\Http\Controllers\Admin;
 
 use Simo\Marketplace\Models\Payout;
 use Simo\Marketplace\Repositories\PayoutRepository;
+use Simo\Marketplace\Support\SellerNotifications;
 use Webkul\Admin\Http\Controllers\Controller;
 
 class PayoutController extends Controller
@@ -36,13 +37,15 @@ class PayoutController extends Controller
 
         if ($payout->status !== Payout::STATUS_PENDING) {
             return redirect()->route('admin.marketplace.payouts.index')
-                ->with('error', 'Only a pending payout can be approved.');
+                ->with('error', trans('marketplace::admin.payouts_flash.only_a_pending_payout_2'));
         }
 
         $this->payoutRepository->update(['status' => Payout::STATUS_APPROVED], $id);
 
+        SellerNotifications::notifyPayout($this->payoutRepository->find($id), Payout::STATUS_APPROVED);
+
         return redirect()->route('admin.marketplace.payouts.index')
-            ->with('success', 'Payout approved.');
+            ->with('success', trans('marketplace::admin.payouts_flash.payout_approved'));
     }
 
     /**
@@ -54,13 +57,15 @@ class PayoutController extends Controller
 
         if ($payout->status !== Payout::STATUS_APPROVED) {
             return redirect()->route('admin.marketplace.payouts.index')
-                ->with('error', 'Only an approved payout can be marked as paid.');
+                ->with('error', trans('marketplace::admin.payouts_flash.only_an_approved_payout'));
         }
 
         $this->payoutRepository->update(['status' => Payout::STATUS_PAID], $id);
 
+        SellerNotifications::notifyPayout($this->payoutRepository->find($id), Payout::STATUS_PAID);
+
         return redirect()->route('admin.marketplace.payouts.index')
-            ->with('success', 'Payout marked as paid.');
+            ->with('success', trans('marketplace::admin.payouts_flash.payout_marked_as_paid'));
     }
 
     /**
@@ -72,12 +77,14 @@ class PayoutController extends Controller
 
         if ($payout->status !== Payout::STATUS_PENDING) {
             return redirect()->route('admin.marketplace.payouts.index')
-                ->with('error', 'Only a pending payout can be rejected.');
+                ->with('error', trans('marketplace::admin.payouts_flash.only_a_pending_payout'));
         }
 
         $this->payoutRepository->update(['status' => Payout::STATUS_REJECTED], $id);
 
+        SellerNotifications::notifyPayout($this->payoutRepository->find($id), Payout::STATUS_REJECTED);
+
         return redirect()->route('admin.marketplace.payouts.index')
-            ->with('success', 'Payout rejected. The amount returns to the seller balance.');
+            ->with('success', trans('marketplace::admin.payouts_flash.payout_rejected_the_amount'));
     }
 }

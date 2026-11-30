@@ -1,11 +1,16 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Simo\Marketplace\Http\Controllers\Admin\AssignmentController;
 use Simo\Marketplace\Http\Controllers\Admin\CouponController;
+use Simo\Marketplace\Http\Controllers\Admin\CustomerLoyaltyController;
 use Simo\Marketplace\Http\Controllers\Admin\HomepageSectionController;
 use Simo\Marketplace\Http\Controllers\Admin\PayoutController;
+use Simo\Marketplace\Http\Controllers\Admin\PromotionController;
+use Simo\Marketplace\Http\Controllers\Admin\ReportController;
 use Simo\Marketplace\Http\Controllers\Admin\ReturnRequestController;
 use Simo\Marketplace\Http\Controllers\Admin\SellerController;
+use Simo\Marketplace\Http\Controllers\Admin\SellerReportController;
 
 /**
  * Admin routes for the marketplace.
@@ -49,6 +54,12 @@ Route::prefix('marketplace/sellers')->group(function () {
     Route::post('{id}/suspend', [SellerController::class, 'suspend'])
         ->name('admin.marketplace.sellers.suspend');
 
+    Route::post('{id}/verify', [SellerController::class, 'verify'])
+        ->name('admin.marketplace.sellers.verify');
+
+    Route::post('{id}/unverify', [SellerController::class, 'unverify'])
+        ->name('admin.marketplace.sellers.unverify');
+
     Route::post('{sellerId}/products/{productId}/approve', [SellerController::class, 'approveProduct'])
         ->name('admin.marketplace.sellers.products.approve');
 
@@ -65,6 +76,19 @@ Route::prefix('marketplace/returns')->group(function () {
 
     Route::post('{id}/reject', [ReturnRequestController::class, 'reject'])
         ->name('admin.marketplace.returns.reject');
+});
+
+Route::prefix('marketplace/customers')->group(function () {
+    Route::get('', [CustomerLoyaltyController::class, 'index'])
+        ->name('admin.marketplace.customers.index');
+});
+
+Route::prefix('marketplace/reports')->group(function () {
+    Route::get('', [ReportController::class, 'index'])
+        ->name('admin.marketplace.reports.index');
+
+    Route::get('export', [ReportController::class, 'export'])
+        ->name('admin.marketplace.reports.export');
 });
 
 Route::prefix('marketplace/coupons')->group(function () {
@@ -94,3 +118,60 @@ Route::prefix('marketplace/sections')->group(function () {
     Route::post('{id}/toggle', [HomepageSectionController::class, 'toggle'])
         ->name('admin.marketplace.sections.toggle');
 });
+
+Route::prefix('marketplace/seller-reports')->group(function () {
+    Route::get('', [SellerReportController::class, 'index'])
+        ->name('admin.marketplace.seller_reports.index');
+
+    Route::post('{id}/review', [SellerReportController::class, 'review'])
+        ->name('admin.marketplace.seller_reports.review');
+
+    Route::post('{id}/dismiss', [SellerReportController::class, 'dismiss'])
+        ->name('admin.marketplace.seller_reports.dismiss');
+});
+
+Route::prefix('marketplace/promotions')->group(function () {
+    Route::get('', [PromotionController::class, 'index'])
+        ->name('admin.marketplace.promotions.index');
+
+    Route::get('{id}/edit', [PromotionController::class, 'edit'])
+        ->name('admin.marketplace.promotions.edit');
+
+    Route::put('{id}', [PromotionController::class, 'update'])
+        ->name('admin.marketplace.promotions.update');
+});
+
+Route::prefix('marketplace/assignment')->group(function () {
+    Route::get('rules', [AssignmentController::class, 'rulesIndex'])
+        ->name('admin.marketplace.assignment.rules.index');
+
+    Route::get('rules/create', [AssignmentController::class, 'rulesCreate'])
+        ->name('admin.marketplace.assignment.rules.create');
+
+    Route::post('rules', [AssignmentController::class, 'rulesStore'])
+        ->name('admin.marketplace.assignment.rules.store');
+
+    Route::get('rules/{id}/edit', [AssignmentController::class, 'rulesEdit'])
+        ->name('admin.marketplace.assignment.rules.edit');
+
+    Route::put('rules/{id}', [AssignmentController::class, 'rulesUpdate'])
+        ->name('admin.marketplace.assignment.rules.update');
+
+    Route::delete('rules/{id}', [AssignmentController::class, 'rulesDestroy'])
+        ->name('admin.marketplace.assignment.rules.destroy');
+
+    Route::post('distribute', [AssignmentController::class, 'distribute'])
+        ->name('admin.marketplace.assignment.distribute');
+
+    Route::get('pending', [AssignmentController::class, 'pending'])
+        ->name('admin.marketplace.assignment.pending');
+
+    Route::post('assign', [AssignmentController::class, 'assign'])
+        ->name('admin.marketplace.assignment.assign');
+
+    Route::get('confirmers/{id}', [AssignmentController::class, 'confirmerStats'])
+        ->name('admin.marketplace.assignment.confirmers.show');
+});
+
+Route::get('marketplace/operations/crm/my-tasks', [AssignmentController::class, 'myTasks'])
+    ->name('admin.marketplace.operations.crm.my_tasks');

@@ -44,7 +44,7 @@ class SettlementController extends Controller
             'status' => CashMovement::STATUS_PENDING,
         ])->sortByDesc('id');
 
-        $ledger = $this->cashMovementRepository->all()->sortByDesc('id')->take(50);
+        $ledger = $this->cashMovementRepository->orderBy('id', 'desc')->limit(50);
 
         return view('marketplace::admin.operations.settlement.index', [
             'cashInHand' => $cashInHand,
@@ -77,7 +77,7 @@ class SettlementController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.settlement.index')
-            ->with('success', 'Handover requested.');
+            ->with('success', trans('marketplace::operations.settlement_flash.handover_requested'));
     }
 
     /**
@@ -103,6 +103,6 @@ class SettlementController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.settlement.index')
-            ->with('success', 'Handover '.($data['decision'] === 'accept' ? 'accepted.' : 'rejected.'));
+            ->with('success', trans('marketplace::operations.settlement_flash.handover_value', ['value' => ($data['decision'] === 'accept' ? trans('marketplace::operations.settlement_flash.accepted') : trans('marketplace::operations.settlement_flash.rejected'))]));
     }
 }

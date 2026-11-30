@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Webkul\Sales\Models\Order;
+use Webkul\User\Models\Admin;
 
 class CodCase extends Model
 {
@@ -82,18 +83,23 @@ class CodCase extends Model
         'call_notes',
         'cod_amount',
         'city',
+        'customer_phone',
+        'at_risk',
         'courier_id',
         'tracking_number',
         'assigned_to',
+        'assigned_at',
     ];
 
     /**
      * The attributes that should be cast.
      */
     protected $casts = [
+        'at_risk' => 'boolean',
         'cod_amount' => 'float',
         'last_called_at' => 'datetime',
         'next_call_at' => 'datetime',
+        'assigned_at' => 'datetime',
     ];
 
     /**
@@ -118,6 +124,14 @@ class CodCase extends Model
     public function courier(): BelongsTo
     {
         return $this->belongsTo(Courier::class);
+    }
+
+    /**
+     * The admin (confirmer) this case is assigned to.
+     */
+    public function assignee(): BelongsTo
+    {
+        return $this->belongsTo(Admin::class, 'assigned_to');
     }
 
     /**

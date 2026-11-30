@@ -58,6 +58,6 @@ class SettingsController extends Controller
         $this->sellerRepository->update($data, $seller->id);
 
         return redirect()->route('shop.marketplace.seller.settings.edit')
-            ->with('success', 'Store branding updated.');
+            ->with('success', trans('marketplace::seller.settings_flash.store_branding_updated'));
     }
 }

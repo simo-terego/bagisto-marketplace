@@ -6,7 +6,7 @@
 
 @if ($sellerGroups->isNotEmpty())
     <div class="mt-6 rounded-lg border border-gray-200 p-4 dark:border-gray-700">
-        <p class="text-sm font-semibold text-gray-800 dark:text-white">Marketplace seller split</p>
+        <p class="text-sm font-semibold text-gray-800 dark:text-white">{{ trans('marketplace::admin.orders_seller_split.marketplace_seller_split') }}</p>
 
         <div class="mt-3 grid gap-2 text-sm">
             @foreach ($sellerGroups as $sellerId => $items)
@@ -18,13 +18,11 @@
                 <div class="flex flex-wrap justify-between gap-x-5 gap-y-1 border-b border-gray-100 pb-2 last:border-0 last:pb-0 dark:border-gray-800">
                     <span class="text-gray-600 dark:text-gray-300">
                         {{ $seller?->shop_name ?? 'Seller #'.$sellerId }}
-                        <span class="text-xs text-gray-400">({{ $items->count() }} item(s))</span>
+                        <span class="text-xs text-gray-400">{{ trans('marketplace::admin.orders_seller_split.count_item_s', ['count' => $items->count()]) }}</span>
                     </span>
 
                     <span class="text-gray-600 dark:text-gray-300">
-                        Items {{ core()->formatBasePrice($itemsTotal) }}
-                        · Commission {{ core()->formatBasePrice($commission) }}
-                        · Payout <span class="font-semibold text-gray-800 dark:text-white">{{ core()->formatBasePrice($itemsTotal - $commission) }}</span>
+                        {{ trans('marketplace::admin.orders_seller_split.items_value_commission_value', ['items' => core()->formatBasePrice($itemsTotal), 'commission' => core()->formatBasePrice($commission)]) }} <span class="font-semibold text-gray-800 dark:text-white">{{ core()->formatBasePrice($itemsTotal - $commission) }}</span>
                     </span>
                 </div>
             @endforeach

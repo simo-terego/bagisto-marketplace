@@ -50,6 +50,7 @@ class Seller extends Authenticatable
         'instagram_url',
         'whatsapp',
         'status',
+        'is_verified',
         'commission_rate',
     ];
 
@@ -60,6 +61,7 @@ class Seller extends Authenticatable
 
     protected $casts = [
         'commission_rate' => 'float',
+        'is_verified' => 'boolean',
     ];
 
     /**
@@ -88,5 +90,13 @@ class Seller extends Authenticatable
     public function isApproved(): bool
     {
         return $this->status === self::STATUS_APPROVED;
+    }
+
+    /**
+     * Whether the seller carries the admin-controlled verified badge.
+     */
+    public function isVerified(): bool
+    {
+        return (bool) $this->is_verified;
     }
 }

@@ -25,15 +25,15 @@ class Dispatch
         $case = app(CodCaseRepository::class)->find($case->id);
 
         if ($case->status !== CodCase::STAGE_READY_TO_SHIP) {
-            throw new \InvalidArgumentException('Only a ready-to-ship case can be dispatched.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.only_a_ready_to'));
         }
 
         if (! $courier && ! $driver) {
-            throw new \InvalidArgumentException('Choose a courier or a driver.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.dispatch_flash.choose_a_courier_or'));
         }
 
         if ($courier && $driver) {
-            throw new \InvalidArgumentException('Choose either a courier or a driver, not both.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.dispatch_flash.choose_either_a_courier'));
         }
 
         $order = $case->order;
@@ -59,7 +59,7 @@ class Dispatch
                 ]);
 
                 $trackingNumber = null;
-                $note = 'Courier adapter failed ('.$e->getMessage().'). Enter the tracking number manually.';
+                $note = trans('marketplace::operations.dispatch_notes.adapter_failed', ['error' => $e->getMessage()]);
             }
 
             if (! $trackingNumber) {
@@ -87,7 +87,7 @@ class Dispatch
             app(CodCaseRepository::class)->find($case->id),
             CodCase::STAGE_DISPATCHED,
             $agentId,
-            $note ?? 'Dispatched to '.($driver ? 'driver '.$driver->name : 'courier '.$courier->name).'.'
+            $note ?? ($driver ? trans('marketplace::operations.dispatch_notes.dispatched_to_driver', ['name' => $driver->name]) : trans('marketplace::operations.dispatch_notes.dispatched_to_courier', ['name' => $courier->name]))
         );
 
         return app(ShipmentRepository::class)->find($shipment->id);
@@ -103,7 +103,7 @@ class Dispatch
         $case = app(CodCaseRepository::class)->findOneWhere(['order_id' => $shipment->order_id]);
 
         if (! $case) {
-            throw new \InvalidArgumentException('No CRM case for this shipment.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.no_crm_case_for'));
         }
 
         CodPipeline::transition($case, $toStage, $agentId, $options['note'] ?? null, $options);

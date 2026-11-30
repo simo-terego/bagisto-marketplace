@@ -33,7 +33,7 @@ class OrderPlacedLoyaltyListener
             $order->id,
             -$points,
             LoyaltyPoint::TYPE_REDEEMED,
-            'Points redeemed on order #'.$order->increment_id
+            trans('marketplace::customer.loyalty_notes.redeemed', ['order' => $order->increment_id])
         );
 
         DB::afterCommit(function () {

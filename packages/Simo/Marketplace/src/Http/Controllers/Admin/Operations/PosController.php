@@ -66,7 +66,7 @@ class PosController extends Controller
      */
     public function registers()
     {
-        $registers = $this->posRegisterRepository->all()->sortByDesc('id')->take(20);
+        $registers = $this->posRegisterRepository->orderBy('id', 'desc')->limit(20);
 
         return view('marketplace::admin.operations.pos.registers', [
             'registers' => $registers,
@@ -94,7 +94,7 @@ class PosController extends Controller
         session(['pos_register_id' => $register->id]);
 
         return redirect()->route('admin.marketplace.operations.pos.sale')
-            ->with('success', 'Register '.$register->name.' opened.');
+            ->with('success', trans('marketplace::operations.pos_flash.register_name_opened', ['name' => $register->name]));
     }
 
     /**
@@ -106,7 +106,7 @@ class PosController extends Controller
 
         if ($register->status !== PosRegister::STATUS_OPEN || (int) $register->opened_by !== $this->cashierId()) {
             return redirect()->route('admin.marketplace.operations.pos.registers')
-                ->with('error', 'Only the cashier who opened a register may use it.');
+                ->with('error', trans('marketplace::operations.pos_flash.only_the_cashier_who_2'));
         }
 
         session(['pos_register_id' => $register->id]);
@@ -137,7 +137,7 @@ class PosController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.pos.registers')
-            ->with('success', 'Register closed. Difference: '.core()->formatBasePrice($register->difference).'.');
+            ->with('success', trans('marketplace::operations.pos_flash.register_closed_difference_amount', ['amount' => core()->formatBasePrice($register->difference)]));
     }
 
     /**
@@ -149,7 +149,7 @@ class PosController extends Controller
 
         if (! $register) {
             return redirect()->route('admin.marketplace.operations.pos.registers')
-                ->with('error', 'Open a register first.');
+                ->with('error', trans('marketplace::operations.pos_flash.open_a_register_first'));
         }
 
         $cart = Cart::getCart();
@@ -424,7 +424,7 @@ class PosController extends Controller
 
         if (! $register) {
             return redirect()->route('admin.marketplace.operations.pos.registers')
-                ->with('error', 'Open a register first.');
+                ->with('error', trans('marketplace::operations.pos_flash.open_a_register_first'));
         }
 
         $data = $request->validate([
@@ -435,7 +435,7 @@ class PosController extends Controller
 
         if (! $cart || $cart->items->isEmpty()) {
             return redirect()->route('admin.marketplace.operations.pos.sale')
-                ->with('error', 'The cart is empty.');
+                ->with('error', trans('marketplace::operations.pos_flash.the_cart_is_empty'));
         }
 
         Cart::collectTotals();
@@ -448,7 +448,7 @@ class PosController extends Controller
 
         if ($paid < $total) {
             return redirect()->route('admin.marketplace.operations.pos.sale')
-                ->with('error', 'Paid amount is less than the total ('.core()->formatBasePrice($total).').');
+                ->with('error', trans('marketplace::operations.pos_flash.paid_amount_is_less', ['amount' => core()->formatBasePrice($total)]));
         }
 
         if (
@@ -469,7 +469,7 @@ class PosController extends Controller
             session()->forget(['pos_discount', 'pos_customer']);
 
             return redirect()->route('admin.marketplace.operations.pos.held')
-                ->with('success', 'Discount exceeds the cashier limit. The sale waits for admin approval.');
+                ->with('success', trans('marketplace::operations.pos_flash.discount_exceeds_the_cashier'));
         }
 
         try {
@@ -487,7 +487,7 @@ class PosController extends Controller
         session()->forget(['pos_discount', 'pos_customer']);
 
         return redirect()->route('admin.marketplace.operations.pos.receipt', $sale->id)
-            ->with('success', 'Sale completed. Order #'.$order->increment_id.'. Change: '.core()->formatBasePrice($sale->change).'.');
+            ->with('success', trans('marketplace::operations.pos_flash.sale_completed_order_increment', ['increment_id' => $order->increment_id, 'amount' => core()->formatBasePrice($sale->change)]));
     }
 
     /**
@@ -499,14 +499,14 @@ class PosController extends Controller
 
         if (! $register) {
             return redirect()->route('admin.marketplace.operations.pos.registers')
-                ->with('error', 'Open a register first.');
+                ->with('error', trans('marketplace::operations.pos_flash.open_a_register_first'));
         }
 
         $cart = Cart::getCart();
 
         if (! $cart || $cart->items->isEmpty()) {
             return redirect()->route('admin.marketplace.operations.pos.sale')
-                ->with('error', 'The cart is empty.');
+                ->with('error', trans('marketplace::operations.pos_flash.the_cart_is_empty'));
         }
 
         $snapshot = PosCheckout::snapshotCart($cart, (float) session('pos_discount', 0), 0, session('pos_customer'));
@@ -523,7 +523,7 @@ class PosController extends Controller
         session()->forget(['pos_discount', 'pos_customer']);
 
         return redirect()->route('admin.marketplace.operations.pos.held')
-            ->with('success', 'Cart held.');
+            ->with('success', trans('marketplace::operations.pos_flash.cart_held'));
     }
 
     /**
@@ -547,12 +547,12 @@ class PosController extends Controller
 
         if ($held->status !== PosHeldCart::STATUS_HELD) {
             return redirect()->route('admin.marketplace.operations.pos.held')
-                ->with('error', 'Only a held cart can be resumed.');
+                ->with('error', trans('marketplace::operations.pos_flash.only_a_held_cart'));
         }
 
         if ((int) $held->cashier_id !== $this->cashierId()) {
             return redirect()->route('admin.marketplace.operations.pos.held')
-                ->with('error', 'Only the cashier who held this cart may resume it.');
+                ->with('error', trans('marketplace::operations.pos_flash.only_the_cashier_who'));
         }
 
         try {
@@ -582,14 +582,14 @@ class PosController extends Controller
 
         if ($held->status !== PosHeldCart::STATUS_PENDING_APPROVAL) {
             return redirect()->route('admin.marketplace.operations.pos.held')
-                ->with('error', 'Only a sale waiting for approval can be approved.');
+                ->with('error', trans('marketplace::operations.pos_flash.only_a_sale_waiting_2'));
         }
 
         $register = $this->posRegisterRepository->find($held->register_id);
 
         if (! $register || $register->status !== PosRegister::STATUS_OPEN) {
             return redirect()->route('admin.marketplace.operations.pos.held')
-                ->with('error', 'The register of this sale is closed.');
+                ->with('error', trans('marketplace::operations.pos_flash.the_register_of_this'));
         }
 
         try {
@@ -600,7 +600,7 @@ class PosController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.pos.receipt', $sale->id)
-            ->with('success', 'Sale approved and completed. Order #'.$order->increment_id.'.');
+            ->with('success', trans('marketplace::operations.pos_flash.sale_approved_and_completed', ['increment_id' => $order->increment_id]));
     }
 
     /**
@@ -612,13 +612,13 @@ class PosController extends Controller
 
         if ($held->status !== PosHeldCart::STATUS_PENDING_APPROVAL) {
             return redirect()->route('admin.marketplace.operations.pos.held')
-                ->with('error', 'Only a sale waiting for approval can be rejected.');
+                ->with('error', trans('marketplace::operations.pos_flash.only_a_sale_waiting'));
         }
 
         $this->posHeldCartRepository->update(['status' => PosHeldCart::STATUS_REJECTED], $id);
 
         return redirect()->route('admin.marketplace.operations.pos.held')
-            ->with('success', 'Sale rejected.');
+            ->with('success', trans('marketplace::operations.pos_flash.sale_rejected'));
     }
 
     /**

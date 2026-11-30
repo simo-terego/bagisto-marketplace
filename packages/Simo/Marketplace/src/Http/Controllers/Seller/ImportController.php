@@ -49,7 +49,7 @@ class ImportController extends Controller
 
         if (empty($result['products'])) {
             return redirect()->route('shop.marketplace.seller.import.index')
-                ->with('error', 'تعذّر العثور على متجر WooCommerce أو Shopify عام على هذا الرابط. تأكّد من أن الرابط صحيح وأن المتجر متاح للعموم. / Impossible de trouver une boutique WooCommerce ou Shopify publique à cette adresse. Vérifiez le lien et que la boutique est publique.');
+                ->with('error', trans('marketplace::seller.import_flash.store_not_found'));
         }
 
         session([
@@ -90,7 +90,7 @@ class ImportController extends Controller
 
         if (empty($products)) {
             return redirect()->route('shop.marketplace.seller.import.index')
-                ->with('error', 'The import expired. Please fetch the store again.');
+                ->with('error', trans('marketplace::seller.import_flash.import_expired'));
         }
 
         $selected = $request->input('selected', []);
@@ -141,14 +141,14 @@ class ImportController extends Controller
 
         session()->forget(['import_products', 'import_platform', 'import_store_url']);
 
-        $message = "Imported {$imported} product(s)";
+        $message = trans('marketplace::seller.import_flash.imported_count', ['count' => $imported]);
 
         if ($skipped) {
-            $message .= " ({$skipped} skipped: missing name or price)";
+            $message .= trans('marketplace::seller.import_flash.skipped_count', ['count' => $skipped]);
         }
 
         $message .= Marketplace::approvalRequired()
-            ? '. They are pending administrator approval.'
+            ? trans('marketplace::seller.import_flash.pending_approval_suffix')
             : '.';
 
         return redirect()->route('shop.marketplace.seller.products.index')

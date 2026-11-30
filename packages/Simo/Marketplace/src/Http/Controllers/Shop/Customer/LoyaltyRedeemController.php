@@ -22,7 +22,7 @@ class LoyaltyRedeemController extends Controller
 
         if (! LoyaltyPoints::enabled()) {
             return redirect()->route('shop.checkout.cart.index')
-                ->with('error', 'Loyalty points are disabled.');
+                ->with('error', trans('marketplace::customer.loyalty_flash.loyalty_points_are_disabled'));
         }
 
         $balance = LoyaltyPoints::balance($customer->id);
@@ -38,7 +38,7 @@ class LoyaltyRedeemController extends Controller
         Cart::collectTotals();
 
         return redirect()->route('shop.checkout.cart.index')
-            ->with('success', 'Applied '.$request->input('points').' loyalty points as a discount.');
+            ->with('success', trans('marketplace::customer.loyalty_flash.applied_input_loyalty_points', ['input' => $request->input('points')]));
     }
 
     /**
@@ -51,6 +51,6 @@ class LoyaltyRedeemController extends Controller
         Cart::collectTotals();
 
         return redirect()->route('shop.checkout.cart.index')
-            ->with('success', 'Loyalty points discount removed.');
+            ->with('success', trans('marketplace::customer.loyalty_flash.loyalty_points_discount_removed'));
     }
 }

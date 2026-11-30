@@ -44,7 +44,7 @@ class FollowController extends Controller
 
         if (! $customer) {
             return redirect()->route('shop.customer.session.index')
-                ->with('warning', 'Please log in to follow a seller.');
+                ->with('warning', trans('marketplace::customer.follows_flash.login_to_follow'));
         }
 
         Seller::query()->where('id', $sellerId)->where('status', 'approved')->firstOrFail();
@@ -57,7 +57,7 @@ class FollowController extends Controller
         if ($existing) {
             $this->sellerFollowRepository->delete($existing->id);
 
-            return redirect()->back()->with('success', 'Seller unfollowed.');
+            return redirect()->back()->with('success', trans('marketplace::customer.follows_flash.seller_unfollowed'));
         }
 
         $this->sellerFollowRepository->create([
@@ -65,6 +65,6 @@ class FollowController extends Controller
             'seller_id' => $sellerId,
         ]);
 
-        return redirect()->back()->with('success', 'Seller followed. New products from this shop will show on your marketplace dashboard.');
+        return redirect()->back()->with('success', trans('marketplace::customer.follows_flash.seller_followed_new_products'));
     }
 }

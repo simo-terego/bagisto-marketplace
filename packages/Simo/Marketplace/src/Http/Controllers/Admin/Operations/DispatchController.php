@@ -63,12 +63,12 @@ class DispatchController extends Controller
 
         if (empty($data['courier_id']) && empty($data['driver_id'])) {
             return redirect()->route('admin.marketplace.operations.dispatch.board')
-                ->with('error', 'Choose a courier or a driver.');
+                ->with('error', trans('marketplace::operations.dispatch_flash.choose_a_courier_or'));
         }
 
         if (! empty($data['courier_id']) && ! empty($data['driver_id'])) {
             return redirect()->route('admin.marketplace.operations.dispatch.board')
-                ->with('error', 'Choose either a courier or a driver, not both.');
+                ->with('error', trans('marketplace::operations.dispatch_flash.choose_either_a_courier'));
         }
 
         $courier = ! empty($data['courier_id'])
@@ -100,11 +100,11 @@ class DispatchController extends Controller
 
         if ($dispatched === 0) {
             return redirect()->route('admin.marketplace.operations.dispatch.board')
-                ->with('error', implode(' ', $errors) ?: 'Nothing was dispatched.');
+                ->with('error', implode(' ', $errors) ?: trans('marketplace::operations.dispatch_flash.nothing_was_dispatched'));
         }
 
         return redirect()->route('admin.marketplace.operations.dispatch.board')
-            ->with('success', $dispatched.' order(s) dispatched.'.($errors ? ' '.implode(' ', $errors) : ''));
+            ->with('success', trans('marketplace::operations.dispatch_flash.dispatched_order_s_dispatched', ['dispatched' => $dispatched, 'value' => ($errors ? ' '.implode(' ', $errors) : '')]));
     }
 
     /**
@@ -130,7 +130,7 @@ class DispatchController extends Controller
             'shipment' => $shipment,
             'order' => $shipment->order,
             'case' => $this->codCaseRepository->findOneWhere(['order_id' => $shipment->order_id]),
-            'stages' => CodPipeline::STAGE_LABELS,
+            'stages' => CodPipeline::stageLabels(),
         ]);
     }
 
@@ -163,7 +163,7 @@ class DispatchController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.dispatch.show', $id)
-            ->with('success', 'Shipment moved to '.CodPipeline::STAGE_LABELS[$data['stage']].'.');
+            ->with('success', trans('marketplace::operations.dispatch_flash.shipment_moved_to_stage', ['stage' => CodPipeline::stageLabel($data['stage'])]));
     }
 
     /**
@@ -180,7 +180,7 @@ class DispatchController extends Controller
         Dispatch::setTracking($shipment, $data['tracking_number']);
 
         return redirect()->route('admin.marketplace.operations.dispatch.show', $id)
-            ->with('success', 'Tracking number saved.');
+            ->with('success', trans('marketplace::operations.dispatch_flash.tracking_number_saved'));
     }
 
     /**

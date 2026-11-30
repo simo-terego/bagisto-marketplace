@@ -19,6 +19,21 @@ class OrderTimeline
     ];
 
     /**
+     * Translated timeline step labels.
+     */
+    public static function steps(): array
+    {
+        return [
+            trans('marketplace::customer.orders_timeline.step_placed'),
+            trans('marketplace::customer.orders_timeline.step_confirmed'),
+            trans('marketplace::customer.orders_timeline.step_ready'),
+            trans('marketplace::customer.orders_timeline.step_dispatched'),
+            trans('marketplace::customer.orders_timeline.step_out_for_delivery'),
+            trans('marketplace::customer.orders_timeline.step_delivered'),
+        ];
+    }
+
+    /**
      * Map an order to its timeline: the current step index (-1 when
      * cancelled), the terminal state, and the latest shipment and refund.
      */
@@ -49,7 +64,7 @@ class OrderTimeline
         }
 
         return [
-            'steps' => self::STEPS,
+            'steps' => self::steps(),
             'current' => $current,
             'terminal' => $terminal,
             'shipment' => $shipment,

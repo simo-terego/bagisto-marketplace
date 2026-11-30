@@ -22,68 +22,68 @@
         @endif
 
         <div>
-            <label class="text-xs font-semibold uppercase text-gray-500">Type</label>
+            <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.couriers_form.type') }}</label>
             <select name="type" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
-                <option value="external" {{ ($courier?->type ?? 'external') === 'external' ? 'selected' : '' }}>External courier</option>
-                <option value="driver" {{ ($courier?->type ?? '') === 'driver' ? 'selected' : '' }}>In-house driver</option>
+                <option value="external" {{ ($courier?->type ?? 'external') === 'external' ? 'selected' : '' }}>{{ trans('marketplace::operations.couriers_form.external_courier') }}</option>
+                <option value="driver" {{ ($courier?->type ?? '') === 'driver' ? 'selected' : '' }}>{{ trans('marketplace::operations.couriers_form.in_house_driver') }}</option>
             </select>
         </div>
 
         <div>
-            <label class="text-xs font-semibold uppercase text-gray-500">Name</label>
+            <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.crm_show.name') }}</label>
             <input type="text" name="name" value="{{ old('name', $courier?->name) }}" required class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
         </div>
 
         <div>
-            <label class="text-xs font-semibold uppercase text-gray-500">Code</label>
+            <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.couriers_form.code') }}</label>
             <input type="text" name="code" value="{{ old('code', $courier?->code) }}" required class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
             @if (! $courier)
-                <p class="mt-1 text-xs text-gray-500">External codes: {{ implode(', ', $externalCodes) }}. Drivers use any unique code, e.g. driver-youssef.</p>
+                <p class="mt-1 text-xs text-gray-500">{{ trans('marketplace::operations.couriers_form.external_codes_value_drivers', ['value' => implode(', ', $externalCodes)]) }}</p>
             @endif
         </div>
 
         <div>
-            <label class="text-xs font-semibold uppercase text-gray-500">Phone</label>
+            <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.crm_show.phone') }}</label>
             <input type="text" name="phone" value="{{ old('phone', $courier?->phone) }}" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
         </div>
 
         <div>
-            <p class="text-xs font-semibold uppercase text-gray-500">Zone rates (MAD)</p>
+            <p class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.couriers_form.zone_rates_mad') }}</p>
             <div class="mt-1 grid grid-cols-4 gap-2">
                 <div>
-                    <label class="text-xs text-gray-500">Casablanca</label>
+                    <label class="text-xs text-gray-500">{{ trans('marketplace::operations.couriers_form.casablanca') }}</label>
                     <input type="number" step="0.01" min="0" name="zone_rates[casablanca]" value="{{ old('zone_rates.casablanca', $courier?->zone_rates['casablanca'] ?? '') }}" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                 </div>
                 <div>
-                    <label class="text-xs text-gray-500">Big cities</label>
+                    <label class="text-xs text-gray-500">{{ trans('marketplace::operations.couriers_form.big_cities') }}</label>
                     <input type="number" step="0.01" min="0" name="zone_rates[big_cities]" value="{{ old('zone_rates.big_cities', $courier?->zone_rates['big_cities'] ?? '') }}" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                 </div>
                 <div>
-                    <label class="text-xs text-gray-500">North</label>
+                    <label class="text-xs text-gray-500">{{ trans('marketplace::operations.couriers_form.north') }}</label>
                     <input type="number" step="0.01" min="0" name="zone_rates[north]" value="{{ old('zone_rates.north', $courier?->zone_rates['north'] ?? '') }}" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                 </div>
                 <div>
-                    <label class="text-xs text-gray-500">South</label>
+                    <label class="text-xs text-gray-500">{{ trans('marketplace::operations.couriers_form.south') }}</label>
                     <input type="number" step="0.01" min="0" name="zone_rates[south]" value="{{ old('zone_rates.south', $courier?->zone_rates['south'] ?? '') }}" class="w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
                 </div>
             </div>
         </div>
 
         <div>
-            <label class="text-xs font-semibold uppercase text-gray-500">Carrier API URL (external couriers only)</label>
+            <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.couriers_form.carrier_api_url_external') }}</label>
             <input type="text" name="api_url" value="{{ old('api_url', $courier?->api_credentials['api_url'] ?? '') }}" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
         </div>
 
         <div>
-            <label class="text-xs font-semibold uppercase text-gray-500">Carrier API key (leave blank to keep the current one)</label>
+            <label class="text-xs font-semibold uppercase text-gray-500">{{ trans('marketplace::operations.couriers_form.carrier_api_key_leave') }}</label>
             <input type="password" name="api_key" value="" class="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 text-sm dark:border-gray-700 dark:bg-gray-800">
         </div>
 
         <div class="flex items-center gap-2">
             <input type="checkbox" name="is_active" value="1" {{ old('is_active', $courier?->is_active ?? true) ? 'checked' : '' }}>
-            <label class="text-sm">Active</label>
+            <label class="text-sm">{{ trans('marketplace::operations.couriers_form.active') }}</label>
         </div>
 
-        <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">Save</button>
+        <button type="submit" class="rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white">{{ trans('marketplace::operations.couriers_form.save') }}</button>
     </form>
 </x-admin::layouts>

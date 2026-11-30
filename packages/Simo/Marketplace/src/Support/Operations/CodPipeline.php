@@ -31,6 +31,30 @@ class CodPipeline
     ];
 
     /**
+     * Translated label for one pipeline stage, reusing the reports
+     * status keys so the board, the queue and the flash messages all
+     * show the same trilingual wording.
+     */
+    public static function stageLabel(string $stage): string
+    {
+        return trans('marketplace::reports.status_'.$stage);
+    }
+
+    /**
+     * Translated labels for every pipeline stage.
+     */
+    public static function stageLabels(): array
+    {
+        $labels = [];
+
+        foreach (CodCase::STAGES as $stage) {
+            $labels[$stage] = self::stageLabel($stage);
+        }
+
+        return $labels;
+    }
+
+    /**
      * Stages a case may move to from its current stage.
      */
     public const ALLOWED_TRANSITIONS = [
@@ -111,7 +135,38 @@ class CodPipeline
             'call_attempts' => 0,
             'cod_amount' => (float) $order->grand_total,
             'city' => $address?->city,
+            'customer_phone' => $address?->phone ? trim((string) $address->phone) : null,
         ]);
+    }
+
+    /**
+     * Prior cancelled or refused COD cases for a phone number.
+     *
+     * A refused order and a 3x no-answer auto-cancel both land in the
+     * cancelled stage, so one query covers all three bad outcomes.
+     */
+    public static function priorBadCasesForPhone(string $phone, ?int $excludeCaseId = null): int
+    {
+        $query = CodCase::query()
+            ->where('customer_phone', trim($phone))
+            ->where(function ($query) {
+                $query->where('status', CodCase::STAGE_CANCELLED)
+                    ->orWhere('confirmation_status', CodCase::OUTCOME_REFUSED);
+            });
+
+        if ($excludeCaseId) {
+            $query->where('id', '<>', $excludeCaseId);
+        }
+
+        return (int) $query->count();
+    }
+
+    /**
+     * How many prior bad COD cases flag a phone as at risk.
+     */
+    public static function phoneRiskThreshold(): int
+    {
+        return 2;
     }
 
     /**
@@ -139,7 +194,7 @@ class CodPipeline
     public static function transition(CodCase $case, string $toStage, ?int $agentId = null, ?string $note = null, array $options = []): CodCase
     {
         if (! in_array($toStage, CodCase::STAGES, true)) {
-            throw new \InvalidArgumentException('Unknown pipeline stage: '.$toStage);
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.unknown_pipeline_stage_tostage', ['toStage' => $toStage]));
         }
 
         $case = app(CodCaseRepository::class)->find($case->id);
@@ -151,7 +206,7 @@ class CodPipeline
         $allowed = self::ALLOWED_TRANSITIONS[$case->status] ?? [];
 
         if (! in_array($toStage, $allowed, true)) {
-            throw new \InvalidArgumentException('Cannot move a case from '.$case->status.' to '.$toStage.'.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.cannot_move_a_case', ['status' => $case->status, 'toStage' => $toStage]));
         }
 
         $shipment = app(ShipmentRepository::class)->findOneWhere(['order_id' => $case->order_id]);
@@ -198,7 +253,7 @@ class CodPipeline
     public static function recordCallOutcome(CodCase $case, string $outcome, ?int $agentId = null, ?string $note = null, ?string $nextCallAt = null): CodCase
     {
         if (! in_array($outcome, CodCase::OUTCOMES, true)) {
-            throw new \InvalidArgumentException('Unknown call outcome: '.$outcome);
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.unknown_call_outcome_outcome', ['outcome' => $outcome]));
         }
 
         $case = app(CodCaseRepository::class)->find($case->id);
@@ -225,7 +280,7 @@ class CodPipeline
 
         if ($outcome === CodCase::OUTCOME_CONFIRMED) {
             if ($case->status === CodCase::STAGE_NEW || $case->status === CodCase::STAGE_CALLING) {
-                $case = static::transition($case, CodCase::STAGE_CONFIRMED, $agentId, 'Confirmed by phone.');
+                $case = static::transition($case, CodCase::STAGE_CONFIRMED, $agentId, trans('marketplace::operations.crm_notes.confirmed_by_phone'));
 
                 if (static::confirmAdvancesToReady()) {
                     $case = static::transition($case, CodCase::STAGE_READY_TO_SHIP, $agentId);
@@ -238,11 +293,11 @@ class CodPipeline
         }
 
         if ($outcome === CodCase::OUTCOME_REFUSED) {
-            return static::transition($case, CodCase::STAGE_CANCELLED, $agentId, 'Customer refused the order.');
+            return static::transition($case, CodCase::STAGE_CANCELLED, $agentId, trans('marketplace::operations.crm_notes.customer_refused'));
         }
 
         if ($outcome === CodCase::OUTCOME_NO_ANSWER && static::autoCancelEnabled() && $attempts >= static::maxNoAnswers()) {
-            return static::transition($case, CodCase::STAGE_CANCELLED, $agentId, 'Auto-cancelled after '.$attempts.' no-answers.');
+            return static::transition($case, CodCase::STAGE_CANCELLED, $agentId, trans('marketplace::operations.crm_notes.auto_cancelled_after', ['attempts' => $attempts]));
         }
 
         if ($case->status === CodCase::STAGE_NEW) {
@@ -285,7 +340,7 @@ class CodPipeline
         $cashCollected = (float) ($options['cash_collected'] ?? 0);
 
         if ($cashCollected <= 0) {
-            throw new \InvalidArgumentException('COD cash must be recorded as collected before an order can be marked delivered.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.cod_cash_must_be'));
         }
 
         CashLedger::recordCollection(

@@ -42,6 +42,15 @@ class OperationsSeeder extends Seeder
             ],
             [
                 'type' => 'external',
+                'name' => 'Vitis Express',
+                'code' => 'vitis',
+                'phone' => null,
+                'zone_rates' => ['casablanca' => 20, 'big_cities' => 35, 'north' => 40, 'south' => 45],
+                'api_credentials' => null,
+                'is_active' => true,
+            ],
+            [
+                'type' => 'external',
                 'name' => 'Speedaf',
                 'code' => 'speedaf',
                 'phone' => null,

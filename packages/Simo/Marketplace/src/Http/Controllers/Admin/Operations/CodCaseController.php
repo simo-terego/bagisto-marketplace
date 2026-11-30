@@ -32,21 +32,28 @@ class CodCaseController extends Controller
 
         return view('marketplace::admin.operations.crm.index', [
             'grouped' => $grouped,
-            'stages' => CodPipeline::STAGE_LABELS,
+            'stages' => CodPipeline::stageLabels(),
         ]);
     }
 
     /**
      * Call queue: new and calling cases, oldest first.
      */
-    public function queue()
+    public function queue(Request $request)
     {
+        $atRiskOnly = $request->boolean('at_risk');
+
         $cases = $this->codCaseRepository
             ->findWhereIn('status', [CodCase::STAGE_NEW, CodCase::STAGE_CALLING])
             ->sortBy('created_at');
 
+        if ($atRiskOnly) {
+            $cases = $cases->where('at_risk', true);
+        }
+
         return view('marketplace::admin.operations.crm.queue', [
             'cases' => $cases,
+            'atRiskOnly' => $atRiskOnly,
         ]);
     }
 
@@ -62,7 +69,7 @@ class CodCaseController extends Controller
             'order' => $case->order,
             'callLogs' => $case->callLogs,
             'outcomes' => CodCase::OUTCOMES,
-            'stages' => CodPipeline::STAGE_LABELS,
+            'stages' => CodPipeline::stageLabels(),
             'allowedTransitions' => CodPipeline::ALLOWED_TRANSITIONS[$case->status] ?? [],
         ]);
     }
@@ -94,7 +101,7 @@ class CodCaseController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.crm.show', $id)
-            ->with('success', 'Call recorded. Case is now '.CodPipeline::STAGE_LABELS[$case->status].'.');
+            ->with('success', trans('marketplace::operations.crm_flash.call_recorded_case_is', ['stage' => CodPipeline::stageLabel($case->status)]));
     }
 
     /**
@@ -124,7 +131,7 @@ class CodCaseController extends Controller
         }
 
         return redirect()->route('admin.marketplace.operations.crm.show', $id)
-            ->with('success', 'Case moved to '.CodPipeline::STAGE_LABELS[$case->status].'.');
+            ->with('success', trans('marketplace::operations.crm_flash.case_moved_to_stage', ['stage' => CodPipeline::stageLabel($case->status)]));
     }
 
     /**

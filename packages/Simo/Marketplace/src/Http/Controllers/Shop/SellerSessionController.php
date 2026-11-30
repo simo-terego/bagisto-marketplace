@@ -36,18 +36,18 @@ class SellerSessionController extends Controller
             $seller
             && $seller->status === Seller::STATUS_PENDING
         ) {
-            return redirect()->back()->with('error', 'Your shop is still waiting for administrator approval.');
+            return redirect()->back()->with('error', trans('marketplace::shop.seller_login_flash.your_shop_is_still'));
         }
 
         if (
             $seller
             && in_array($seller->status, [Seller::STATUS_REJECTED, Seller::STATUS_SUSPENDED], true)
         ) {
-            return redirect()->back()->with('error', 'Your seller account is not active. Please contact the store administrator.');
+            return redirect()->back()->with('error', trans('marketplace::shop.seller_login_flash.your_seller_account_is'));
         }
 
         if (! auth('seller')->attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-            return redirect()->back()->with('error', 'These credentials do not match our records.');
+            return redirect()->back()->with('error', trans('marketplace::shop.seller_login_flash.these_credentials_do_not'));
         }
 
         $request->session()->regenerate();

@@ -52,7 +52,7 @@ class HomepageSectionController extends Controller
         HomepageSections::invalidate();
 
         return redirect()->route('admin.marketplace.sections.index')
-            ->with('success', 'Homepage section created.');
+            ->with('success', trans('marketplace::admin.sections_flash.homepage_section_created'));
     }
 
     /**
@@ -77,7 +77,7 @@ class HomepageSectionController extends Controller
         HomepageSections::invalidate();
 
         return redirect()->route('admin.marketplace.sections.index')
-            ->with('success', 'Homepage section updated.');
+            ->with('success', trans('marketplace::admin.sections_flash.homepage_section_updated'));
     }
 
     /**
@@ -90,7 +90,7 @@ class HomepageSectionController extends Controller
         HomepageSections::invalidate();
 
         return redirect()->route('admin.marketplace.sections.index')
-            ->with('success', 'Homepage section deleted.');
+            ->with('success', trans('marketplace::admin.sections_flash.homepage_section_deleted'));
     }
 
     /**
@@ -105,7 +105,7 @@ class HomepageSectionController extends Controller
         HomepageSections::invalidate();
 
         return redirect()->route('admin.marketplace.sections.index')
-            ->with('success', 'Homepage section status updated.');
+            ->with('success', trans('marketplace::admin.sections_flash.homepage_section_status_updated'));
     }
 
     /**

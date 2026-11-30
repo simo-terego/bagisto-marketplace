@@ -69,6 +69,7 @@ class ProductController extends Controller
             'weight' => 'nullable|numeric|min:0',
             'quantity' => 'required|integer|min:0',
             'category_id' => 'required|integer|exists:categories,id',
+            'type' => 'nullable|in:simple,booking',
             'images' => 'nullable|array|max:5',
             'images.*' => 'image|max:2048',
         ]);
@@ -79,6 +80,7 @@ class ProductController extends Controller
             'sku' => $request->input('sku'),
             'name' => $request->input('name'),
             'price' => $request->input('price'),
+            'type' => $request->input('type', 'simple'),
             'status' => Marketplace::approvalRequired() ? 0 : 1,
             'short_description' => $request->input('short_description'),
             'description' => $request->input('description'),
@@ -89,8 +91,8 @@ class ProductController extends Controller
 
         return redirect()->route('shop.marketplace.seller.products.index')
             ->with('success', Marketplace::approvalRequired()
-                ? 'Product created and waiting for administrator approval.'
-                : 'Product created and published.');
+                ? trans('marketplace::seller.products_flash.product_created_and_waiting')
+                : trans('marketplace::seller.products_flash.product_created_and_published'));
     }
 
     /**
@@ -165,14 +167,26 @@ class ProductController extends Controller
             $data['images'] = $imagesData;
         }
 
+        if ($product->type === 'booking') {
+            $bookingProduct = $product->booking_products()->first();
+
+            $booking = ['type' => $bookingProduct?->type ?? 'default'];
+
+            if ($booking['type'] === 'default') {
+                $booking['booking_type'] = $bookingProduct?->default_slot?->booking_type ?? 'one';
+            }
+
+            $data['booking'] = $booking;
+        }
+
         $this->productRepository->update($data, $product->id);
 
         Marketplace::reindexFlat();
 
         return redirect()->route('shop.marketplace.seller.products.index')
             ->with('success', $sentBackForApproval
-                ? 'Product updated and sent back for administrator approval.'
-                : 'Product updated.');
+                ? trans('marketplace::seller.products_flash.product_updated_and_sent')
+                : trans('marketplace::seller.products_flash.product_updated'));
     }
 
     /**
@@ -191,7 +205,7 @@ class ProductController extends Controller
             $files['new_'.$index] = $file;
         }
 
-        return $files ? ['files' => $files] : null;
+        return $files ? ['files' => SellerProductService::prepareUploadedImages($files)] : null;
     }
 
     /**

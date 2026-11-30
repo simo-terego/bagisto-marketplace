@@ -61,6 +61,6 @@ class PayoutController extends Controller
         ]);
 
         return redirect()->route('shop.marketplace.seller.payouts.index')
-            ->with('success', 'Payout request submitted. The administrator will review it.');
+            ->with('success', trans('marketplace::seller.payouts_flash.payout_request_submitted_the'));
     }
 }

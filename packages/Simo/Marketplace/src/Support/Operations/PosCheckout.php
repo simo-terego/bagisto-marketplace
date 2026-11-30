@@ -47,7 +47,7 @@ class PosCheckout
         ]);
 
         if ($open) {
-            throw new \InvalidArgumentException('This cashier already has an open register ('.$open->name.'). Close it first.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.this_cashier_already_has', ['name' => $open->name]));
         }
 
         return app(PosRegisterRepository::class)->create([
@@ -68,11 +68,11 @@ class PosCheckout
     public static function closeRegister(PosRegister $register, float $countedCash, int $cashierId): PosRegister
     {
         if ($register->status !== PosRegister::STATUS_OPEN) {
-            throw new \InvalidArgumentException('This register is already closed.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.this_register_is_already'));
         }
 
         if ((int) $register->opened_by !== (int) $cashierId) {
-            throw new \InvalidArgumentException('Only the cashier who opened this register may close it.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.only_the_cashier_who_2'));
         }
 
         $expected = static::expectedCash($register);
@@ -145,21 +145,21 @@ class PosCheckout
     public static function checkoutFromCart(CartContract $cart, PosRegister $register, float $discount, float $paid, int $cashierId): array
     {
         if ($register->status !== PosRegister::STATUS_OPEN) {
-            throw new \InvalidArgumentException('The register is closed.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.the_register_is_closed'));
         }
 
         if ((int) $register->opened_by !== (int) $cashierId) {
-            throw new \InvalidArgumentException('Only the cashier who opened this register may sell on it.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.only_the_cashier_who'));
         }
 
         if ($cart->items->isEmpty()) {
-            throw new \InvalidArgumentException('The cart is empty.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.pos_flash.the_cart_is_empty'));
         }
 
         Cart::setCart($cart);
 
         if (Cart::hasError()) {
-            throw new \InvalidArgumentException('The cart has errors: '.implode(', ', (array) Cart::getErrors()));
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.the_cart_has_errors', ['list' => implode(', ', (array) Cart::getErrors())]));
         }
 
         Cart::collectTotals();
@@ -178,7 +178,7 @@ class PosCheckout
         $total = (float) $data['grand_total'];
 
         if ($paid < $total) {
-            throw new \InvalidArgumentException('Paid amount is less than the total.');
+            throw new \InvalidArgumentException(trans('marketplace::operations.errors.paid_amount_is_less'));
         }
 
         $order = app(OrderRepository::class)->create($data);
@@ -221,7 +221,7 @@ class PosCheckout
             $product = app(ProductRepository::class)->find($item['product_id']);
 
             if (! $product) {
-                throw new \InvalidArgumentException('Product #'.$item['product_id'].' no longer exists.');
+                throw new \InvalidArgumentException(trans('marketplace::operations.errors.product_product_id_no', ['product_id' => $item['product_id']]));
             }
 
             $result = Cart::addProduct($product, [
