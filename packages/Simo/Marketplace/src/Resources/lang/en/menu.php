@@ -18,4 +18,5 @@ return [
     'seller_reports' => 'Seller Reports',
     'promotions' => 'Cart Promotions',
     'configuration' => 'Settings',
+    'my_language' => 'My Language',
 ];

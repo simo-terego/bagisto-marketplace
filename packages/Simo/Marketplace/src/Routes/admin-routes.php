@@ -5,6 +5,7 @@ use Simo\Marketplace\Http\Controllers\Admin\AssignmentController;
 use Simo\Marketplace\Http\Controllers\Admin\CouponController;
 use Simo\Marketplace\Http\Controllers\Admin\CustomerLoyaltyController;
 use Simo\Marketplace\Http\Controllers\Admin\HomepageSectionController;
+use Simo\Marketplace\Http\Controllers\Admin\LanguageController;
 use Simo\Marketplace\Http\Controllers\Admin\PayoutController;
 use Simo\Marketplace\Http\Controllers\Admin\PromotionController;
 use Simo\Marketplace\Http\Controllers\Admin\ReportController;
@@ -175,3 +176,14 @@ Route::prefix('marketplace/assignment')->group(function () {
 
 Route::get('marketplace/operations/crm/my-tasks', [AssignmentController::class, 'myTasks'])
     ->name('admin.marketplace.operations.crm.my_tasks');
+
+Route::prefix('marketplace/language')->group(function () {
+    Route::get('', [LanguageController::class, 'index'])
+        ->name('admin.marketplace.language.index');
+
+    Route::post('', [LanguageController::class, 'update'])
+        ->name('admin.marketplace.language.update');
+
+    Route::get('switch/{code}', [LanguageController::class, 'switch'])
+        ->name('admin.marketplace.language.switch');
+});

@@ -91,5 +91,11 @@ return [
         'route' => 'admin.configuration.index',
         'sort' => 24,
         'icon' => 'icon-configuration',
+    ], [
+        'key' => 'my_language',
+        'name' => 'marketplace::menu.my_language',
+        'route' => 'admin.marketplace.language.index',
+        'sort' => 25,
+        'icon' => 'icon-language',
     ],
 ];

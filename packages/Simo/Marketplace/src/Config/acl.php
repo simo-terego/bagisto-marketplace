@@ -226,5 +226,14 @@ return [
         'name' => 'marketplace::roles.warehouse_controller',
         'route' => [],
         'sort' => 31,
+    ], [
+        'key' => 'my_language',
+        'name' => 'marketplace::menu.my_language',
+        'route' => [
+            'admin.marketplace.language.index',
+            'admin.marketplace.language.update',
+            'admin.marketplace.language.switch',
+        ],
+        'sort' => 32,
     ],
 ];

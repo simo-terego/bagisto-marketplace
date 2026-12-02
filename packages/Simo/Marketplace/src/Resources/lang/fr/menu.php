@@ -18,4 +18,5 @@ return [
     'seller_reports' => 'Signalements vendeurs',
     'promotions' => 'Promotions du panier',
     'configuration' => 'Paramètres',
+    'my_language' => 'Ma langue',
 ];

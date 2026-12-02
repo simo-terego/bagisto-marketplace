@@ -3,6 +3,7 @@
 namespace Simo\Marketplace\Providers;
 
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +29,7 @@ use Simo\Marketplace\Console\Commands\PruneProductViewDays;
 use Simo\Marketplace\Console\Commands\RandomizeSkus;
 use Simo\Marketplace\Console\Commands\SendAbandonedCartReminders;
 use Simo\Marketplace\Console\Commands\SyncCourierTracking;
+use Simo\Marketplace\Http\Middleware\AdminLocale;
 use Simo\Marketplace\Listeners\CodCaseListener;
 use Simo\Marketplace\Listeners\LoyaltyCartListener;
 use Simo\Marketplace\Listeners\OrderCommissionListener;
@@ -83,8 +85,29 @@ class MarketplaceServiceProvider extends ServiceProvider
     /**
      * Bootstrap services.
      */
-    public function boot(): void
+    public function boot(Router $router): void
     {
+        /**
+         * Per-admin language for the whole admin panel. Bagisto core has no
+         * admin language switcher, so this runs after the session middleware
+         * (appended to the `web` group) and AdminLocale itself only acts on
+         * admin URLs, leaving the shop locale untouched.
+         */
+        $router->pushMiddlewareToGroup('web', AdminLocale::class);
+
+        /**
+         * Override the core admin header with the package copy that adds the
+         * locale switcher dropdown. Blade resolves `x-admin::*` components to
+         * views under the plain `admin` namespace
+         * (`admin::components.layouts.header.index`), so the package path must
+         * be prepended there for the header override to win; every other
+         * admin view falls through to core.
+         */
+        app('view')->prependNamespace(
+            'admin',
+            __DIR__.'/../Resources/views/admin-overrides'
+        );
+
         $this->loadMigrationsFrom(__DIR__.'/../Database/Migrations');
 
         $this->loadViewsFrom(__DIR__.'/../Resources/views', 'marketplace');

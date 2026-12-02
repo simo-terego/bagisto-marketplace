@@ -18,4 +18,5 @@ return [
     'seller_reports' => 'بلاغات البائعين',
     'promotions' => 'عروض السلة',
     'configuration' => 'الإعدادات',
+    'my_language' => 'لغتي',
 ];
